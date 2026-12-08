@@ -1,0 +1,74 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}Mi Perfil y Foto | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">Mi <span>Perfil y Foto</span></h1>
+    <span class="role-badge role-badge-{{ rol_usuario|lower|default:'cliente' }}" style="font-size: 0.78rem; padding: 0.35rem 0.9rem;">
+        <i class="fa fa-shield me-1"></i> {{ rol_nombre }}
+    </span>
+</div>
+
+{% if alerta %}
+<div class="alert alert-{{ alerta.tipo|default:'info' }} alert-dismissible fade show mb-4" role="alert">
+    <i class="fa fa-{% if alerta.tipo == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
+    {{ alerta.texto }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="panel-form-card" style="max-width: 720px;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="text-center mb-4">
+            {% if perfil.foto %}
+            <img id="previewMiFoto" src="{{ perfil.foto.url }}" alt="Foto de perfil"
+                 class="rounded-circle mb-3 role-ring-{{ rol_usuario|lower|default:'cliente' }}"
+                 style="width: 120px; height: 120px; object-fit: cover; border: 3px solid var(--gold);">
+            {% else %}
+            <div id="previewMiFotoWrap" class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 role-ring-{{ rol_usuario|lower|default:'cliente' }}"
+                 style="width: 120px; height: 120px; background: #1e293b; border: 3px solid var(--gold); font-size: 3rem; color: var(--gold);">
+                <i class="fa fa-user"></i>
+            </div>
+            {% endif %}
+            <div>
+                <label class="form-label d-block">Cambiar Foto de Perfil</label>
+                <input type="file" name="foto" id="inputMiFoto" accept="image/*" class="form-control form-control-sm" style="max-width: 320px; margin: 0 auto;">
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Usuario</label>
+                <input type="text" class="form-control" value="{{ request.user.username }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Rol en Plataforma</label>
+                <input type="text" class="form-control" value="{{ rol_nombre }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Nombres</label>
+                <input type="text" name="nombre" class="form-control" value="{{ request.user.first_name }}" required maxlength="50">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Apellidos</label>
+                <input type="text" name="apellido" class="form-control" value="{{ request.user.last_name }}" maxlength="50">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Correo Electrónico</label>
+                <input type="email" name="email" class="form-control" value="{{ request.user.email }}" required maxlength="100">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Teléfono</label>
+                <input type="text" name="telefono" class="form-control" value="{{ perfil.telefono|default:'' }}" maxlength="20">
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn-gold-action">
+                <i class="fa fa-save"></i> Actualizar Mi Perfil
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

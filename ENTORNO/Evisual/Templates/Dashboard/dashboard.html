@@ -1,0 +1,375 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}Dashboard Ejecutivo | JEI JEI AUTOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--gold-dim);
+        border-radius: 12px;
+        padding: 1.15rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold);
+    }
+    .kpi-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+    }
+    .kpi-value {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.1;
+    }
+    .kpi-value.gold { color: var(--gold); }
+    .kpi-sub {
+        font-size: 0.72rem;
+        color: #9ca3af;
+        margin-top: 0.3rem;
+    }
+    .kpi-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        background: rgba(200, 164, 70, 0.14);
+        border: 1px solid var(--gold-dim);
+        color: var(--gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+    .chart-card {
+        background: var(--bg-card);
+        border: 1px solid var(--gold-dim);
+        border-radius: 12px;
+        padding: 1.25rem;
+        height: 100%;
+    }
+    .chart-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .chart-title i { color: var(--gold); }
+    .chart-sub {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+    .chart-canvas-wrap {
+        position: relative;
+        height: 260px;
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <div>
+        <h1 class="content-page-title">Dashboard <span>Administrativo</span></h1>
+        <p class="small mb-0" style="color: var(--text-muted);">
+            Métricas de ventas, canales de compra e ingresos de clientes — exclusivo para Administrador
+        </p>
+    </div>
+    <span class="role-badge role-badge-admin" style="font-size: 0.76rem; padding: 0.38rem 0.9rem;">
+        <i class="fa fa-lock me-1"></i> Vista Exclusiva Administrador
+    </span>
+</div>
+
+<!-- KPIs PRINCIPALES -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Ingresos Totales</div>
+            <div class="kpi-value gold">{{ total_ingresos|cop }}</div>
+            <div class="kpi-sub">{{ total_ventas }} ventas registradas</div>
+        </div>
+        <div class="kpi-icon"><i class="fa fa-dollar"></i></div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Compras Online</div>
+            <div class="kpi-value" style="color: #38bdf8;">{{ ingresos_online|cop }}</div>
+            <div class="kpi-sub">{{ cant_online }} compras por clientes</div>
+        </div>
+        <div class="kpi-icon" style="color: #38bdf8; border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.12);">
+            <i class="fa fa-globe"></i>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Ventas Directas</div>
+            <div class="kpi-value" style="color: #fbbf24;">{{ ingresos_presencial|cop }}</div>
+            <div class="kpi-sub">{{ cant_presencial }} ventas por operario / admin</div>
+        </div>
+        <div class="kpi-icon"><i class="fa fa-user-tie"></i></div>
+    </div>
+
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Clientes Activos</div>
+            <div class="kpi-value">{{ total_clientes }}</div>
+            <div class="kpi-sub">{{ total_usuarios }} usuarios totales · {{ stock_total }} autos en stock</div>
+        </div>
+        <div class="kpi-icon"><i class="fa fa-users"></i></div>
+    </div>
+</div>
+
+<!-- GRÁFICAS DE VENTAS E INGRESOS DE CLIENTES -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-line-chart"></i> Ventas e Ingresos por Día</div>
+            <div class="chart-sub">Evolución reciente del monto total vendido ($)</div>
+            <div class="chart-canvas-wrap">
+                <canvas id="chartVentasDia"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-pie-chart"></i> Ventas Online vs. Directas</div>
+            <div class="chart-sub">Comparativa de ingresos por canal de venta</div>
+            <div class="chart-canvas-wrap">
+                <canvas id="chartCanales"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-bar-chart"></i> Ingresos Generados por Cliente (Top Clientes)</div>
+            <div class="chart-sub">Clientes con mayor volumen de compra acumulado</div>
+            <div class="chart-canvas-wrap">
+                <canvas id="chartTopClientes"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-user-plus"></i> Ingreso de Nuevos Clientes</div>
+            <div class="chart-sub">Registros recientes de clientes por fecha</div>
+            <div class="chart-canvas-wrap">
+                <canvas id="chartNuevosClientes"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ÚLTIMAS VENTAS Y ALERTAS DE STOCK -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel-table-card">
+            <div class="p-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--line-subtle);">
+                <h6 class="mb-0 fw-bold text-white"><i class="fa fa-history me-2" style="color: var(--gold);"></i>Últimas Ventas</h6>
+                <a href="{% url 'ventas_listar' %}" class="btn-topbar-home" style="font-size: 0.74rem; padding: 0.25rem 0.65rem;">Ver todas</a>
+            </div>
+            <div class="table-responsive">
+                <table class="panel-dark-table">
+                    <thead>
+                        <tr>
+                            <th>Factura</th>
+                            <th>Cliente</th>
+                            <th>Canal</th>
+                            <th>Total</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in ultimas_ventas %}
+                        <tr>
+                            <td style="font-weight: 700; color: var(--gold);">{{ v.numero_factura }}</td>
+                            <td style="color: #ffffff;">{{ v.cliente.nombres }} {{ v.cliente.apellidos }}</td>
+                            <td>
+                                {% if v.canal_venta == 'ONLINE' or v.vendedor.perfil.rol == 'CLIENTE' %}
+                                <span class="canal-badge-online"><i class="fa fa-globe"></i> Online</span>
+                                {% else %}
+                                <span class="canal-badge-presencial"><i class="fa fa-user-tie"></i> Directa ({{ v.vendedor.username }})</span>
+                                {% endif %}
+                            </td>
+                            <td class="precio-gold">{{ v.total|cop }}</td>
+                            <td style="color: #cbd5e1;">{{ v.fecha_venta|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-3" style="color: var(--text-muted);">Sin ventas registradas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="panel-table-card">
+            <div class="p-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--line-subtle);">
+                <h6 class="mb-0 fw-bold text-white"><i class="fa fa-exclamation-triangle me-2 text-warning"></i>Stock Bajo / Agotado</h6>
+                <a href="{% url 'productos_listar' %}" class="btn-topbar-home" style="font-size: 0.74rem; padding: 0.25rem 0.65rem;">Inventario</a>
+            </div>
+            <div class="table-responsive">
+                <table class="panel-dark-table">
+                    <thead>
+                        <tr>
+                            <th>Vehículo</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos_bajo_stock %}
+                        <tr>
+                            <td style="color: #ffffff; font-weight: 600;">{{ p.nombre }}</td>
+                            <td>
+                                {% if p.stock == 0 %}
+                                <span class="badge bg-danger">Agotado</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">{{ p.stock }} u.</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center py-3" style="color: var(--text-muted);">Todo el stock está saludable.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const diasLabels = {{ dias_labels_json|safe }};
+    const diasMontos = {{ dias_montos_json|safe }};
+    const clientesLabels = {{ clientes_labels_json|safe }};
+    const clientesMontos = {{ clientes_montos_json|safe }};
+    const regClientesLabels = {{ reg_clientes_labels_json|safe }};
+    const regClientesCant = {{ reg_clientes_cant_json|safe }};
+    const ingresosOnline = {{ ingresos_online|stringformat:"f" }};
+    const ingresosPresencial = {{ ingresos_presencial|stringformat:"f" }};
+
+    if (typeof Chart === 'undefined') return;
+
+    Chart.defaults.color = '#9ca3af';
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+
+    // 1. Ventas e ingresos diarios
+    new Chart(document.getElementById('chartVentasDia'), {
+        type: 'line',
+        data: {
+            labels: diasLabels.length ? diasLabels : ['Sin datos'],
+            datasets: [{
+                label: 'Ingresos por Ventas ($)',
+                data: diasMontos.length ? diasMontos : [0],
+                borderColor: '#c8a446',
+                backgroundColor: 'rgba(200, 164, 70, 0.18)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#dfb956'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // 2. Canales de venta
+    new Chart(document.getElementById('chartCanales'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Compra Online (Clientes)', 'Venta Directa (Operario / Admin)'],
+            datasets: [{
+                data: [ingresosOnline, ingresosPresencial],
+                backgroundColor: ['#0ea5e9', '#f59e0b'],
+                borderColor: '#12131c',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    // 3. Top clientes por ingresos
+    new Chart(document.getElementById('chartTopClientes'), {
+        type: 'bar',
+        data: {
+            labels: clientesLabels.length ? clientesLabels : ['Sin compras'],
+            datasets: [{
+                label: 'Total Comprado ($)',
+                data: clientesMontos.length ? clientesMontos : [0],
+                backgroundColor: '#c8a446',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // 4. Ingreso de nuevos clientes
+    new Chart(document.getElementById('chartNuevosClientes'), {
+        type: 'bar',
+        data: {
+            labels: regClientesLabels.length ? regClientesLabels : ['Sin registros'],
+            datasets: [{
+                label: 'Clientes Registrados',
+                data: regClientesCant.length ? regClientesCant : [0],
+                backgroundColor: '#38bdf8',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

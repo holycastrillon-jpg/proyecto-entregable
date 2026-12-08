@@ -1,0 +1,105 @@
+{% load static %}
+<footer class="footer-premium">
+    <div class="container">
+        <div class="row g-4 py-5">
+            <!-- COL 1: HISTORIA -->
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-brand mb-3">
+                    <img src="{% static 'Img/logo-jeijei.jpg' %}" alt="JEI JEI AUTOS"
+                         style="height: 70px; width: auto; object-fit: contain; border-radius: 10px;">
+                </div>
+                <p class="footer-desc">
+                    Fundada en 2010 en Medellín, Colombia, JEI JEI AUTOS es una comercializadora de vehículos de alta gama y exportación automotriz. Más de 15 años conectando a nuestros clientes con los mejores vehículos del mercado nacional e internacional.
+                </p>
+                <div class="footer-badge"><i class="fa fa-shield me-1"></i> Comercializadora Certificada</div>
+            </div>
+
+            <!-- COL 2: CONTACTO -->
+            <div class="col-lg-3 col-md-6">
+                <h6 class="footer-title">Información de Contacto</h6>
+                <ul class="footer-list">
+                    <li>
+                        <i class="fa fa-whatsapp footer-icon green"></i>
+                        <a href="https://wa.me/573001234567" target="_blank">+57 300 123 4567</a>
+                    </li>
+                    <li>
+                        <i class="fa fa-phone footer-icon"></i>
+                        <span>(604) 555-0100</span>
+                    </li>
+                    <li>
+                        <i class="fa fa-envelope footer-icon"></i>
+                        <a href="mailto:ventas@jeijeiautos.com">ventas@jeijeiautos.com</a>
+                    </li>
+                    <li>
+                        <i class="fa fa-envelope-o footer-icon"></i>
+                        <a href="mailto:info@jeijeiautos.com">info@jeijeiautos.com</a>
+                    </li>
+                    <li>
+                        <i class="fa fa-map-marker footer-icon gold"></i>
+                        <span>Cra. 50 #32-10, Medellín, Antioquia, Colombia</span>
+                    </li>
+                    <li>
+                        <i class="fa fa-clock-o footer-icon"></i>
+                        <span>Lun – Sáb: 8:00 AM – 6:00 PM</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- COL 3: REDES SOCIALES -->
+            <div class="col-lg-3 col-md-6">
+                <h6 class="footer-title">Redes Sociales</h6>
+                <div class="social-grid">
+                    <a href="https://facebook.com/jeijeiautos" target="_blank" class="social-card facebook">
+                        <i class="fa fa-facebook"></i>
+                        <span>Facebook</span>
+                        <small>@jeijeiautos</small>
+                    </a>
+                    <a href="https://instagram.com/jeijeiautos" target="_blank" class="social-card instagram">
+                        <i class="fa fa-instagram"></i>
+                        <span>Instagram</span>
+                        <small>@jeijeiautos</small>
+                    </a>
+                    <a href="https://tiktok.com/@jeijeiautos" target="_blank" class="social-card tiktok">
+                        <i class="fa fa-music"></i>
+                        <span>TikTok</span>
+                        <small>@jeijeiautos</small>
+                    </a>
+                    <a href="https://wa.me/573001234567" target="_blank" class="social-card whatsapp">
+                        <i class="fa fa-whatsapp"></i>
+                        <span>WhatsApp</span>
+                        <small>Escríbenos</small>
+                    </a>
+                </div>
+            </div>
+
+            <!-- COL 4: ENLACES RÁPIDOS -->
+            <div class="col-lg-3 col-md-6">
+                <h6 class="footer-title">Navegación Rápida</h6>
+                <ul class="footer-links">
+                    <li><a href="/"><i class="fa fa-home me-2"></i>Inicio</a></li>
+                    <li><a href="/productos/"><i class="fa fa-car me-2"></i>Vehículos</a></li>
+                    <li><a href="/servicios/"><i class="fa fa-wrench me-2"></i>Servicios</a></li>
+                    <li><a href="/contactenos/"><i class="fa fa-phone me-2"></i>Contáctenos</a></li>
+                    <li><a href="/login/"><i class="fa fa-sign-in me-2"></i>Portal Cliente</a></li>
+                </ul>
+                <div class="footer-cert mt-3">
+                    <i class="fa fa-certificate me-1" style="color:#c9a84c;"></i>
+                    NIT: 900.123.456-7<br>
+                    <small>Medellín · Antioquia · Colombia</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2026 <strong>JEI JEI AUTOS</strong> — Sistema de Control y Gestión Automotriz. Todos los derechos reservados.</span>
+            <span class="footer-legal">Ley 1581/2012 · Protección de Datos Personales</span>
+        </div>
+    </div>
+</footer>
+
+<script src="{% static 'Js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'Js/bootstrap.bundle.js' %}"></script>
+<script src="{% static 'Js/sweetalert2@11.js' %}"></script>
+<script src="{% static 'Js/menu.js' %}?v=5"></script>
+</body>
+</html>

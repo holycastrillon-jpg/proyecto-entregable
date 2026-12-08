@@ -1,0 +1,736 @@
+{% load static %}
+{% include 'Inc/header_pub.html' %}
+
+<style>
+    /* =======================================================
+       CARRUSEL PRINCIPAL CON IMAGEN ESTÁTICA Y LETRAS ANIMADAS
+       ======================================================= */
+    #carouselPrincipal,
+    .hero-slider {
+        position: relative !important;
+        width: 100% !important;
+        min-height: 85vh !important;
+        background-color: #0a0a0a !important;
+        overflow: hidden !important;
+    }
+
+    /* Anular cualquier capa oscura (::before / ::after) heredada del CSS global */
+    #carouselPrincipal::before,
+    #carouselPrincipal::after,
+    #carouselPrincipal .hero-slide::before,
+    #carouselPrincipal .hero-slide::after,
+    #carouselPrincipal .hero-content::before,
+    #carouselPrincipal .hero-content::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    /* Imagen HTML fija de fondo */
+    #carouselPrincipal .hero-bg-img {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        z-index: 1 !important;
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: none;
+    }
+
+    /* Degradado controlado para legibilidad sin ocultar los vehículos */
+    #carouselPrincipal .hero-bg-shade {
+        position: absolute !important;
+        inset: 0 !important;
+        background: linear-gradient(
+            180deg,
+            rgba(10, 10, 10, 0.55) 0%,
+            rgba(10, 10, 15, 0.35) 50%,
+            rgba(10, 10, 10, 0.82) 100%
+        ) !important;
+        z-index: 2 !important;
+        pointer-events: none;
+    }
+
+    /* Contenedores internos totalmente transparentes */
+    #carouselPrincipal .carousel-inner,
+    #carouselPrincipal .carousel-item,
+    #carouselPrincipal .hero-slide,
+    #carouselPrincipal .hero-content {
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+    }
+
+    #carouselPrincipal .carousel-inner {
+        position: relative !important;
+        width: 100% !important;
+        min-height: 85vh !important;
+        z-index: 3 !important;
+    }
+
+    #carouselPrincipal .carousel-item {
+        display: none;
+        float: none !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        min-height: 85vh !important;
+    }
+
+    #carouselPrincipal .carousel-item.active {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    #carouselPrincipal .hero-content {
+        width: 100% !important;
+        max-width: 920px !important;
+        margin: 0 auto !important;
+        padding: 3rem 1.5rem !important;
+        text-align: center !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    /* Animación escalonada únicamente para textos y botones */
+    #carouselPrincipal .hero-badge,
+    #carouselPrincipal .hero-title,
+    #carouselPrincipal .hero-subtitle,
+    #carouselPrincipal .hero-btns {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #carouselPrincipal .carousel-item.active .hero-badge {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 0.08s;
+    }
+
+    #carouselPrincipal .carousel-item.active .hero-title {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 0.2s;
+    }
+
+    #carouselPrincipal .carousel-item.active .hero-subtitle {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 0.32s;
+    }
+
+    #carouselPrincipal .carousel-item.active .hero-btns {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 0.44s;
+    }
+
+    #carouselPrincipal .carousel-indicators,
+    #carouselPrincipal .carousel-control-prev,
+    #carouselPrincipal .carousel-control-next {
+        z-index: 4 !important;
+    }
+
+    /* =======================================================
+       CARRUSEL DE MARCAS SUAVE
+       ======================================================= */
+    #carouselMarcas .carousel-inner {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    #carouselMarcas .carousel-item {
+        display: block !important;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.65s ease-in-out, visibility 0.65s;
+    }
+
+    #carouselMarcas .carousel-item.active {
+        position: relative;
+        opacity: 1;
+        visibility: visible;
+    }
+
+    @media (max-width: 991.98px) {
+        #carouselPrincipal,
+        #carouselPrincipal .carousel-inner,
+        #carouselPrincipal .carousel-item {
+            min-height: 68vh !important;
+        }
+    }
+</style>
+
+<!-- ========================================
+     CARRUSEL PRINCIPAL - CONCESIONARIO (IMAGEN FIJA + TEXTO ANIMADO)
+     ======================================== -->
+<div id="carouselPrincipal" class="carousel slide hero-slider">
+    <!-- Foto estática de fondo con respaldo automático de rutas -->
+    <img class="hero-bg-img"
+         src="{% static 'Img/hero-concesionario.jpg' %}"
+         data-fallbacks="{% static 'Img/hero-concesionario.png' %}|{% static 'Img/hero-concesionario.jpeg' %}|{% static 'Img/Gemini_Generated_Image_bn17u8bn17u8bn17_2.jpg' %}|{% static 'Img/Gemini_Generated_Image_bn17u8bn17u8bn17_3.jpg' %}|{% static 'img/hero-concesionario.jpg' %}"
+         onerror="probarSiguienteRutaHero(this)"
+         alt="Concesionario JEI JEI AUTOS">
+    <div class="hero-bg-shade"></div>
+
+    <div class="carousel-indicators">
+        <button type="button" data-slide-index="0" class="active"></button>
+        <button type="button" data-slide-index="1"></button>
+        <button type="button" data-slide-index="2"></button>
+        <button type="button" data-slide-index="3"></button>
+    </div>
+
+    <div class="carousel-inner">
+        <!-- SLIDE 1 -->
+        <div class="carousel-item active hero-slide">
+            <div class="container hero-content">
+                <div class="hero-badge"><i class="fa fa-star me-1"></i> Concesionario Premium</div>
+                <h1 class="hero-title">Bienvenidos a <span class="gold">JEI JEI AUTOS</span></h1>
+                <p class="hero-subtitle">Vehículos de lujo y alta gama. Más de 15 años exportando excelencia automotriz a toda América Latina.</p>
+                <div class="hero-btns">
+                    <a href="/productos/" class="btn-hero-primary"><i class="fa fa-car me-2"></i>Ver Catálogo</a>
+                    <a href="/contactenos/" class="btn-hero-secondary"><i class="fa fa-whatsapp me-2"></i>Contáctenos</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="carousel-item hero-slide">
+            <div class="container hero-content">
+                <div class="hero-badge"><i class="fa fa-globe me-1"></i> Exportación Internacional</div>
+                <h1 class="hero-title">Exportamos <span class="gold">a Todo el Mundo</span></h1>
+                <p class="hero-subtitle">Gestión completa de exportación automotriz: documentación aduanera, logística y entrega en destino garantizada.</p>
+                <div class="hero-btns">
+                    <a href="/servicios/" class="btn-hero-primary"><i class="fa fa-ship me-2"></i>Nuestros Servicios</a>
+                    <a href="/contactenos/" class="btn-hero-secondary"><i class="fa fa-phone me-2"></i>Hablar con Asesor</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="carousel-item hero-slide">
+            <div class="container hero-content">
+                <div class="hero-badge"><i class="fa fa-shield me-1"></i> Garantía Total</div>
+                <h1 class="hero-title">Calidad <span class="gold">Certificada</span></h1>
+                <p class="hero-subtitle">Todos nuestros vehículos pasan por una inspección de 150 puntos. Compra con la confianza de JEI JEI AUTOS.</p>
+                <div class="hero-btns">
+                    <a href="/productos/" class="btn-hero-primary"><i class="fa fa-search me-2"></i>Explorar Inventario</a>
+                    <a href="/contactenos/" class="btn-hero-secondary"><i class="fa fa-calendar me-2"></i>Agendar Visita</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4 -->
+        <div class="carousel-item hero-slide">
+            <div class="container hero-content">
+                <div class="hero-badge"><i class="fa fa-credit-card me-1"></i> Financiamiento Disponible</div>
+                <h1 class="hero-title">Tu Vehículo <span class="gold">Soñado</span></h1>
+                <p class="hero-subtitle">Planes de financiamiento flexibles con las mejores tasas del mercado. Alianzas con los bancos líderes de Colombia.</p>
+                <div class="hero-btns">
+                    <a href="/login/" class="btn-hero-primary"><i class="fa fa-user me-2"></i>Portal de Clientes</a>
+                    <a href="/contactenos/" class="btn-hero-secondary"><i class="fa fa-info-circle me-2"></i>Más Información</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" aria-label="Anterior">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" aria-label="Siguiente">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- ========================================
+     ESTADÍSTICAS RÁPIDAS
+     ======================================== -->
+<div class="stats-bar">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item"><span class="stat-num gold">+500</span><span class="stat-label">Vehículos Vendidos</span></div>
+            <div class="stat-item"><span class="stat-num gold">15+</span><span class="stat-label">Años de Experiencia</span></div>
+            <div class="stat-item"><span class="stat-num gold">+20</span><span class="stat-label">Países Exportados</span></div>
+            <div class="stat-item"><span class="stat-num gold">11</span><span class="stat-label">Marcas Premium</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================
+     CARRUSEL DE MARCAS (AUTO-ROTACIÓN)
+     ======================================== -->
+<style>
+    .brands-section {
+        background: #050507;
+        padding: 2.5rem 0 2.8rem;
+        border-top: 1px solid rgba(201, 168, 76, 0.18);
+        border-bottom: 1px solid rgba(201, 168, 76, 0.18);
+        position: relative;
+        overflow: hidden;
+    }
+    .brands-header {
+        text-align: center;
+        margin-bottom: 1.75rem;
+    }
+    .brands-header h3 {
+        font-size: 1.3rem;
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: 1.5px;
+        color: #ffffff;
+        text-transform: uppercase;
+        margin: 0;
+    }
+    .brands-viewport {
+        position: relative;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 54px;
+    }
+    .brands-marquee-wrap {
+        overflow: hidden;
+        width: 100%;
+    }
+    .brands-marquee-track {
+        display: flex;
+        align-items: center;
+        gap: 2.2rem;
+        width: max-content;
+        animation: brandsScroll 28s linear infinite;
+    }
+    .brands-marquee-track:hover {
+        animation-play-state: paused;
+    }
+    @keyframes brandsScroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+    .brand-logo-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 112px;
+        padding: 0.6rem 0.75rem;
+        color: #ffffff;
+        opacity: 0.88;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+    .brand-logo-card:hover {
+        opacity: 1;
+        color: #c9a84c;
+        transform: translateY(-3px) scale(1.06);
+    }
+    .brand-logo-card svg {
+        height: 50px;
+        width: auto;
+        max-width: 105px;
+        display: block;
+    }
+    .brand-logo-card span {
+        margin-top: 0.45rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #9ca3af;
+    }
+    .brand-logo-card:hover span {
+        color: #c9a84c;
+    }
+    .brand-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(201, 168, 76, 0.45);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 5;
+        transition: all 0.2s;
+    }
+    .brand-nav-btn:hover {
+        background: #c9a84c;
+        color: #050507;
+    }
+    .brand-nav-btn.prev { left: 10px; }
+    .brand-nav-btn.next { right: 10px; }
+</style>
+
+<div class="brands-section">
+    <div class="container">
+        <div class="brands-header">
+            <h3>LAS <span class="gold">MARCAS</span> MÁS VENDIDAS EN JEI JEI AUTOS</h3>
+        </div>
+    </div>
+
+    <div class="brands-viewport">
+        <button type="button" class="brand-nav-btn prev" onclick="moverMarcas(-1)" aria-label="Marca anterior">
+            <i class="fa fa-chevron-left"></i>
+        </button>
+
+        <div class="brands-marquee-wrap" id="brandsMarqueeWrap">
+            <div class="brands-marquee-track" id="brandsMarqueeTrack">
+                <!-- SET 1 -->
+                <a href="/productos/" class="brand-logo-card" title="Mercedes-Benz">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5">
+                        <circle cx="50" cy="50" r="42"/>
+                        <path d="M50 8 L50 50 L14 71 M50 50 L86 71" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Mercedes</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Ducati">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+                        <path d="M22 18 H78 V52 C78 73 50 88 50 88 C50 88 22 73 22 52 Z"/>
+                        <path d="M32 62 Q52 44 68 38" stroke-width="5" stroke-linecap="round"/>
+                        <text x="50" y="34" text-anchor="middle" fill="currentColor" stroke="none" font-size="13" font-weight="900" font-family="Arial">DUCATI</text>
+                    </svg>
+                    <span>Ducati</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Yamaha">
+                    <svg viewBox="0 0 140 60" fill="currentColor">
+                        <circle cx="24" cy="30" r="15" fill="none" stroke="currentColor" stroke-width="3"/>
+                        <path d="M24 17 L24 43 M13 36 L35 24 M13 24 L35 36" stroke="currentColor" stroke-width="2.5"/>
+                        <text x="46" y="36" font-size="17" font-weight="900" font-family="Arial" letter-spacing="0.5">YAMAHA</text>
+                    </svg>
+                    <span>Yamaha</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Audi">
+                    <svg viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="4.2">
+                        <circle cx="34" cy="30" r="18"/>
+                        <circle cx="64" cy="30" r="18"/>
+                        <circle cx="94" cy="30" r="18"/>
+                        <circle cx="124" cy="30" r="18"/>
+                    </svg>
+                    <span>Audi</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Can-Am">
+                    <svg viewBox="0 0 140 50" fill="currentColor">
+                        <text x="70" y="32" text-anchor="middle" font-size="22" font-weight="900" font-style="italic" font-family="Arial">can-am</text>
+                    </svg>
+                    <span>Can-Am</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Chevrolet">
+                    <svg viewBox="0 0 140 60" fill="none" stroke="currentColor" stroke-width="4">
+                        <path d="M18 22 H50 V12 H90 V22 H122 L114 38 H90 V48 H50 V38 H26 Z"/>
+                    </svg>
+                    <span>Chevrolet</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Ford">
+                    <svg viewBox="0 0 140 60" fill="none" stroke="currentColor" stroke-width="3.5">
+                        <ellipse cx="70" cy="30" rx="58" ry="22"/>
+                        <text x="70" y="37" text-anchor="middle" fill="currentColor" stroke="none" font-size="22" font-weight="800" font-style="italic" font-family="Georgia">Ford</text>
+                    </svg>
+                    <span>Ford</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Ferrari">
+                    <svg viewBox="0 0 90 100" fill="none" stroke="currentColor" stroke-width="3.8">
+                        <rect x="20" y="10" width="50" height="68" rx="8"/>
+                        <path d="M36 58 C38 44 46 36 54 26 C56 34 52 44 56 54" stroke-linecap="round"/>
+                        <text x="45" y="92" text-anchor="middle" fill="currentColor" stroke="none" font-size="12" font-weight="800" font-family="Georgia">Ferrari</text>
+                    </svg>
+                    <span>Ferrari</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Lamborghini">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+                        <path d="M22 18 L50 10 L78 18 L72 64 L50 88 L28 64 Z"/>
+                        <path d="M36 54 L48 40 L64 46 L56 62" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Lamborghini</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="BMW">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+                        <circle cx="50" cy="50" r="40"/>
+                        <circle cx="50" cy="50" r="24"/>
+                        <path d="M50 26 V74 M26 50 H74" stroke-width="2.5"/>
+                        <path d="M50 26 A24 24 0 0 1 74 50 H50 Z" fill="currentColor" stroke="none"/>
+                        <path d="M50 74 A24 24 0 0 1 26 50 H50 Z" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <span>BMW</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Cadillac">
+                    <svg viewBox="0 0 110 70" fill="none" stroke="currentColor" stroke-width="3.5">
+                        <path d="M20 16 H90 L82 48 L55 60 L28 48 Z"/>
+                        <path d="M24 32 H86 M55 16 V60" stroke-width="2.5"/>
+                    </svg>
+                    <span>Cadillac</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Toyota">
+                    <svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="4">
+                        <ellipse cx="60" cy="40" rx="46" ry="30"/>
+                        <ellipse cx="60" cy="40" rx="14" ry="28"/>
+                        <ellipse cx="60" cy="27" rx="30" ry="11"/>
+                    </svg>
+                    <span>Toyota</span>
+                </a>
+
+                <!-- SET 2 (DUPLICADO PARA LOOP INFINITO CONTINUO) -->
+                <a href="/productos/" class="brand-logo-card" title="Mercedes-Benz">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5">
+                        <circle cx="50" cy="50" r="42"/>
+                        <path d="M50 8 L50 50 L14 71 M50 50 L86 71" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Mercedes</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Ducati">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+                        <path d="M22 18 H78 V52 C78 73 50 88 50 88 C50 88 22 73 22 52 Z"/>
+                        <path d="M32 62 Q52 44 68 38" stroke-width="5" stroke-linecap="round"/>
+                        <text x="50" y="34" text-anchor="middle" fill="currentColor" stroke="none" font-size="13" font-weight="900" font-family="Arial">DUCATI</text>
+                    </svg>
+                    <span>Ducati</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Yamaha">
+                    <svg viewBox="0 0 140 60" fill="currentColor">
+                        <circle cx="24" cy="30" r="15" fill="none" stroke="currentColor" stroke-width="3"/>
+                        <path d="M24 17 L24 43 M13 36 L35 24 M13 24 L35 36" stroke="currentColor" stroke-width="2.5"/>
+                        <text x="46" y="36" font-size="17" font-weight="900" font-family="Arial" letter-spacing="0.5">YAMAHA</text>
+                    </svg>
+                    <span>Yamaha</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Audi">
+                    <svg viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="4.2">
+                        <circle cx="34" cy="30" r="18"/>
+                        <circle cx="64" cy="30" r="18"/>
+                        <circle cx="94" cy="30" r="18"/>
+                        <circle cx="124" cy="30" r="18"/>
+                    </svg>
+                    <span>Audi</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Can-Am">
+                    <svg viewBox="0 0 140 50" fill="currentColor">
+                        <text x="70" y="32" text-anchor="middle" font-size="22" font-weight="900" font-style="italic" font-family="Arial">can-am</text>
+                    </svg>
+                    <span>Can-Am</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Chevrolet">
+                    <svg viewBox="0 0 140 60" fill="none" stroke="currentColor" stroke-width="4">
+                        <path d="M18 22 H50 V12 H90 V22 H122 L114 38 H90 V48 H50 V38 H26 Z"/>
+                    </svg>
+                    <span>Chevrolet</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Ford">
+                    <svg viewBox="0 0 140 60" fill="none" stroke="currentColor" stroke-width="3.5">
+                        <ellipse cx="70" cy="30" rx="58" ry="22"/>
+                        <text x="70" y="37" text-anchor="middle" fill="currentColor" stroke="none" font-size="22" font-weight="800" font-style="italic" font-family="Georgia">Ford</text>
+                    </svg>
+                    <span>Ford</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Ferrari">
+                    <svg viewBox="0 0 90 100" fill="none" stroke="currentColor" stroke-width="3.8">
+                        <rect x="20" y="10" width="50" height="68" rx="8"/>
+                        <path d="M36 58 C38 44 46 36 54 26 C56 34 52 44 56 54" stroke-linecap="round"/>
+                        <text x="45" y="92" text-anchor="middle" fill="currentColor" stroke="none" font-size="12" font-weight="800" font-family="Georgia">Ferrari</text>
+                    </svg>
+                    <span>Ferrari</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Lamborghini">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+                        <path d="M22 18 L50 10 L78 18 L72 64 L50 88 L28 64 Z"/>
+                        <path d="M36 54 L48 40 L64 46 L56 62" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Lamborghini</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="BMW">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+                        <circle cx="50" cy="50" r="40"/>
+                        <circle cx="50" cy="50" r="24"/>
+                        <path d="M50 26 V74 M26 50 H74" stroke-width="2.5"/>
+                        <path d="M50 26 A24 24 0 0 1 74 50 H50 Z" fill="currentColor" stroke="none"/>
+                        <path d="M50 74 A24 24 0 0 1 26 50 H50 Z" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <span>BMW</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Cadillac">
+                    <svg viewBox="0 0 110 70" fill="none" stroke="currentColor" stroke-width="3.5">
+                        <path d="M20 16 H90 L82 48 L55 60 L28 48 Z"/>
+                        <path d="M24 32 H86 M55 16 V60" stroke-width="2.5"/>
+                    </svg>
+                    <span>Cadillac</span>
+                </a>
+                <a href="/productos/" class="brand-logo-card" title="Toyota">
+                    <svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="4">
+                        <ellipse cx="60" cy="40" rx="46" ry="30"/>
+                        <ellipse cx="60" cy="40" rx="14" ry="28"/>
+                        <ellipse cx="60" cy="27" rx="30" ry="11"/>
+                    </svg>
+                    <span>Toyota</span>
+                </a>
+            </div>
+        </div>
+
+        <button type="button" class="brand-nav-btn next" onclick="moverMarcas(1)" aria-label="Marca siguiente">
+            <i class="fa fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+function moverMarcas(dir) {
+    const wrap = document.getElementById('brandsMarqueeWrap');
+    if (wrap) {
+        wrap.scrollBy({ left: dir * 240, behavior: 'smooth' });
+    }
+}
+</script>
+
+<!-- ========================================
+     PRODUCTOS DESTACADOS
+     ======================================== -->
+<div class="container my-5">
+    <div class="section-header">
+        <h2>Vehículos <span class="gold">Destacados</span></h2>
+        <p>Selección premium del inventario JEI JEI AUTOS</p>
+    </div>
+    <div class="row g-4">
+        {% for p in productos %}
+        <div class="col-md-4">
+            <div class="card card-vehiculo h-100">
+                {% if p.imagen %}
+                <img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}" style="height:220px;object-fit:cover;">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center" style="height:220px;background:#1a1a2e;">
+                    <i class="fa fa-car" style="font-size:4rem;color:#c9a84c;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <span class="badge-vehiculo mb-2">Premium</span>
+                    <h5 class="card-title fw-bold">{{ p.nombre }}</h5>
+                    <p class="card-text small" style="color:#64748b;">{{ p.descripcion|truncatechars:80 }}</p>
+                    <p class="precio-vehiculo">{{ p.precio|cop }}</p>
+                </div>
+                <div class="card-footer-vehiculo">
+                    <a href="/login/" class="btn-ver-vehiculo">Ver Detalles <i class="fa fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fa fa-car" style="font-size:3rem;color:#c9a84c;opacity:0.4;"></i>
+            <p class="mt-3" style="color:#64748b;">Los vehículos se cargarán próximamente desde el inventario.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if productos %}
+    <div class="text-center mt-4">
+        <a href="/productos/" class="btn-ver-catalogo">Ver Catálogo Completo <i class="fa fa-long-arrow-right ms-2"></i></a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ========================================
+     SERVICIOS DESTACADOS
+     ======================================== -->
+{% if servicios %}
+<div class="servicios-section py-5">
+    <div class="container">
+        <div class="section-header">
+            <h2>Nuestros <span class="gold">Servicios</span></h2>
+            <p>Soluciones integrales para tu vehículo</p>
+        </div>
+        <div class="row g-4">
+            {% for s in servicios %}
+            <div class="col-md-4">
+                <div class="card card-vehiculo h-100">
+                    {% if s.imagen %}
+                    <img src="{{ s.imagen.url }}" class="card-img-top" alt="{{ s.titulo }}" style="height:200px;object-fit:cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">{{ s.titulo }}</h5>
+                        <p class="card-text small" style="color:#64748b;">{{ s.descripcion_corta }}</p>
+                        {% if s.precio_estimado %}
+                        <p class="precio-vehiculo">{{ s.precio_estimado|cop }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function probarSiguienteRutaHero(img) {
+    const lista = (img.dataset.fallbacks || '').split('|').filter(Boolean);
+    if (lista.length > 0) {
+        const siguiente = lista.shift();
+        img.dataset.fallbacks = lista.join('|');
+        img.src = siguiente;
+    } else {
+        img.style.display = 'none';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    function setupCarousel(carouselId, intervalTime) {
+        const carousel = document.getElementById(carouselId);
+        if (!carousel) return;
+
+        const items = carousel.querySelectorAll('.carousel-item');
+        const indicators = carousel.querySelectorAll('.carousel-indicators button');
+        const prevBtn = carousel.querySelector('.carousel-control-prev');
+        const nextBtn = carousel.querySelector('.carousel-control-next');
+        let current = 0;
+        let timer = null;
+
+        function showSlide(index) {
+            if (index >= items.length) index = 0;
+            if (index < 0) index = items.length - 1;
+            current = index;
+
+            items.forEach((item, i) => item.classList.toggle('active', i === current));
+            indicators.forEach((btn, i) => btn.classList.toggle('active', i === current));
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => showSlide(current + 1), intervalTime);
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSlide(current - 1);
+            resetTimer();
+        });
+
+        if (nextBtn) nextBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSlide(current + 1);
+            resetTimer();
+        });
+
+        indicators.forEach((btn, i) => btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSlide(i);
+            resetTimer();
+        }));
+
+        resetTimer();
+    }
+
+    setupCarousel('carouselPrincipal', 5500);
+    setupCarousel('carouselMarcas', 2800);
+});
+</script>
+
+{% include 'Inc/footer_pub.html' %}

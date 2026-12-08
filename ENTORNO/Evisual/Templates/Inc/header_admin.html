@@ -1,0 +1,519 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/Css/bootstrap.css">
+    <link rel="stylesheet" href="/static/Css/font-awesome.min.css">
+    <link rel="stylesheet" href="/static/Css/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/Css/style.css?v=5">
+    <title>JEI JEI AUTOS - Sistema de Gestión</title>
+
+    <style>
+        /* ESTILOS DIRECTOS GARANTIZADOS PARA EL DASHBOARD SIDEBAR LEFT */
+        :root {
+            --primary-color: #0284c7;
+            --sidebar-bg: #0f172a;
+            --sidebar-dark: #0a0f1d;
+            --sidebar-text: #94a3b8;
+            --sidebar-active: #0284c7;
+            --light-bg: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+
+        body.admin-body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-layout {
+            display: flex !important;
+            flex-direction: row !important;
+            min-height: 100vh !important;
+            width: 100% !important;
+            background-color: #f1f5f9 !important;
+        }
+
+        /* SIDEBAR LEFT FIJA */
+        .sidebar-left {
+            width: 270px !important;
+            min-width: 270px !important;
+            max-width: 270px !important;
+            background: linear-gradient(180deg, #0f172a 0%, #0a0f1d 100%) !important;
+            color: #e2e8f0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            position: sticky !important;
+            top: 0 !important;
+            height: 100vh !important;
+            z-index: 1040 !important;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15) !important;
+            transition: transform 0.3s ease-in-out !important;
+            flex-shrink: 0 !important;
+        }
+
+        /* MARCA Y LOGO DE JEI JEI AUTOS */
+        .sidebar-brand {
+            padding: 22px 20px !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 14px !important;
+        }
+
+        .sidebar-brand-icon {
+            width: 44px !important;
+            height: 44px !important;
+            background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+            border-radius: 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 20px !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4) !important;
+            flex-shrink: 0 !important;
+        }
+
+        .sidebar-brand-text h4 {
+            margin: 0 !important;
+            font-size: 1.15rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.5px !important;
+            color: #ffffff !important;
+        }
+
+        .sidebar-brand-text small {
+            color: #38bdf8 !important;
+            font-size: 0.72rem !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1.2px !important;
+            font-weight: 600 !important;
+            display: block !important;
+        }
+
+        /* PERFIL DE USUARIO EN SIDEBAR */
+        .sidebar-user {
+            padding: 16px 20px !important;
+            background: rgba(255, 255, 255, 0.03) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+        }
+
+        .sidebar-user-avatar {
+            width: 42px !important;
+            height: 42px !important;
+            border-radius: 50% !important;
+            background: #1e293b !important;
+            border: 2px solid #334155 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: #94a3b8 !important;
+            font-size: 22px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .sidebar-user-info {
+            overflow: hidden !important;
+        }
+
+        .sidebar-user-name {
+            font-weight: 700 !important;
+            font-size: 0.92rem !important;
+            color: #ffffff !important;
+            white-space: nowrap !important;
+            text-overflow: ellipsis !important;
+            overflow: hidden !important;
+        }
+
+        .sidebar-user-role {
+            display: inline-block !important;
+            font-size: 0.7rem !important;
+            padding: 2px 9px !important;
+            border-radius: 20px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            margin-top: 3px !important;
+        }
+
+        .role-badge-admin {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4) !important;
+        }
+
+        .role-badge-operario {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4) !important;
+        }
+
+        .role-badge-cliente {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4) !important;
+        }
+
+        /* NAVEGACIÓN DE LA SIDEBAR */
+        .sidebar-menu-wrapper {
+            flex: 1 !important;
+            overflow-y: auto !important;
+            padding: 16px 14px !important;
+        }
+
+        .sidebar-section-label {
+            font-size: 0.68rem !important;
+            font-weight: 800 !important;
+            color: #64748b !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1.2px !important;
+            padding: 10px 12px 6px !important;
+        }
+
+        .sidebar-nav-list {
+            list-style: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .sidebar-nav-item {
+            list-style: none !important;
+            margin-bottom: 6px !important;
+        }
+
+        .sidebar-nav-link {
+            display: flex !important;
+            align-items: center !important;
+            padding: 11px 16px !important;
+            color: #94a3b8 !important;
+            text-decoration: none !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+            font-size: 0.9rem !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .sidebar-nav-link .nav-icon {
+            width: 24px !important;
+            font-size: 1.1rem !important;
+            margin-right: 12px !important;
+            text-align: center !important;
+            color: #64748b !important;
+        }
+
+        .sidebar-nav-link:hover {
+            color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        .sidebar-nav-link:hover .nav-icon {
+            color: #38bdf8 !important;
+        }
+
+        .sidebar-nav-link.active {
+            color: #ffffff !important;
+            background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%) !important;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35) !important;
+        }
+
+        .sidebar-nav-link.active .nav-icon {
+            color: #ffffff !important;
+        }
+
+        /* ENLACE DESTACADO INICIO (VER WEB) */
+        .sidebar-nav-link.link-inicio {
+            background: rgba(16, 185, 129, 0.12) !important;
+            color: #34d399 !important;
+            border: 1px solid rgba(16, 185, 129, 0.3) !important;
+        }
+
+        .sidebar-nav-link.link-inicio .nav-icon {
+            color: #10b981 !important;
+        }
+
+        .sidebar-nav-link.link-inicio:hover {
+            background: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #10b981 !important;
+        }
+
+        .sidebar-nav-link.link-inicio:hover .nav-icon {
+            color: #ffffff !important;
+        }
+
+        /* PIE DE SIDEBAR */
+        .sidebar-footer-box {
+            padding: 16px !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+
+        .btn-sidebar-exit {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            padding: 11px !important;
+            border-radius: 10px !important;
+            background-color: rgba(239, 68, 68, 0.12) !important;
+            color: #f87171 !important;
+            border: 1px solid rgba(239, 68, 68, 0.25) !important;
+            text-decoration: none !important;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .btn-sidebar-exit:hover {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35) !important;
+        }
+
+        /* CONTENIDO PRINCIPAL A LA DERECHA */
+        .main-content-area {
+            flex: 1 !important;
+            min-width: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background-color: #f8fafc !important;
+        }
+
+        .top-navbar {
+            background: #ffffff !important;
+            padding: 14px 28px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            display: flex !important;
+            align-items: center !important;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1020 !important;
+        }
+
+        .page-body-content {
+            flex: 1 !important;
+            padding: 24px !important;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 1035;
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar-left {
+                position: fixed !important;
+                left: -270px !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                z-index: 1050 !important;
+                transition: transform 0.3s ease !important;
+            }
+
+            .sidebar-left.sidebar-open {
+                transform: translateX(270px) !important;
+            }
+
+            .sidebar-backdrop.active {
+                display: block !important;
+            }
+        }
+    </style>
+
+    <!-- CONTROL DE CACHÉ Y SESIÓN (Evita volver a páginas protegidas tras cerrar sesión) -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>
+        // Si el usuario hace clic en 'Atrás' en el navegador después de cerrar sesión,
+        // fuerza una recarga inmediata para que Django valide la sesión y redirija a /login/
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        });
+    </script>
+</head>
+<body class="admin-body">
+
+<div class="app-layout">
+    <!-- BACKDROP PARA MÓVILES -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- SIDEBAR LEFT -->
+    <aside class="sidebar-left" id="sidebarLeft">
+        <!-- LOGO Y NOMBRE DE LA MARCA (JEI JEI AUTOS) -->
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+                <i class="fa fa-car"></i>
+            </div>
+            <div class="sidebar-brand-text">
+                <h4>JEI JEI AUTOS</h4>
+                <small>Gestión y Ventas</small>
+            </div>
+        </div>
+
+        <!-- TARJETA DE USUARIO CON ROL -->
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">
+                <i class="fa fa-user-circle"></i>
+            </div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" title="{{ user.username }}">
+                    {{ user.first_name|default:user.username }}
+                </div>
+                <span class="sidebar-user-role role-badge-{{ rol_usuario|lower }}">
+                    <i class="fa fa-shield me-1"></i>{{ rol_nombre }}
+                </span>
+            </div>
+        </div>
+
+        <!-- ENLACES DE NAVEGACIÓN -->
+        <div class="sidebar-menu-wrapper">
+            <!-- BOTÓN INICIO PARA VER LA PÁGINA PÚBLICA -->
+            <div class="sidebar-section-label">Portal Público</div>
+            <ul class="sidebar-nav-list mb-3">
+                <li class="sidebar-nav-item">
+                    <a href="/" class="sidebar-nav-link link-inicio" target="_blank" title="Ver la página web corporativa">
+                        <i class="fa fa-home nav-icon"></i>
+                        <span class="nav-text">Inicio (Ver Web)</span>
+                        <i class="fa fa-external-link ms-auto small text-muted"></i>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-section-label">Módulos Disponibles</div>
+            <ul class="sidebar-nav-list">
+
+                <!-- 1. MÓDULO CLIENTES (ADMIN Y OPERARIO) -->
+                {% if rol_usuario == 'ADMIN' or rol_usuario == 'OPERARIO' %}
+                <li class="sidebar-nav-item">
+                    <a href="/admin-panel/clientes/" class="sidebar-nav-link {% if '/clientes/' in request.path %}active{% endif %}">
+                        <i class="fa fa-users nav-icon"></i>
+                        <span class="nav-text">Clientes</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- 2. MÓDULO PRODUCTOS / AUTOS (LOS 3 ROLES) -->
+                <li class="sidebar-nav-item">
+                    <a href="/admin-panel/productos/" class="sidebar-nav-link {% if '/productos/' in request.path %}active{% endif %}">
+                        <i class="fa fa-car nav-icon"></i>
+                        <span class="nav-text">
+                            {% if rol_usuario == 'CLIENTE' %}
+                                Ver Autos Disponibles
+                            {% else %}
+                                Productos / Autos
+                            {% endif %}
+                        </span>
+                    </a>
+                </li>
+
+                <!-- 3. MÓDULO SERVICIOS (SOLO ADMIN) -->
+                {% if rol_usuario == 'ADMIN' %}
+                <li class="sidebar-nav-item">
+                    <a href="/admin-panel/servicios/" class="sidebar-nav-link {% if '/servicios/' in request.path %}active{% endif %}">
+                        <i class="fa fa-wrench nav-icon"></i>
+                        <span class="nav-text">Servicios</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- 4. REALIZAR VENTA / COMPRAR (LOS 3 ROLES) -->
+                <li class="sidebar-nav-item">
+                    <a href="/admin-panel/ventas/nueva/" class="sidebar-nav-link {% if '/ventas/nueva/' in request.path %}active{% endif %}">
+                        <i class="fa fa-shopping-cart nav-icon"></i>
+                        <span class="nav-text">
+                            {% if rol_usuario == 'CLIENTE' %}
+                                Comprar / Adquirir
+                            {% else %}
+                                Registrar Venta
+                            {% endif %}
+                        </span>
+                    </a>
+                </li>
+
+                <!-- 5. HISTORIAL DE VENTAS (ADMIN, OPERARIO, CLIENTE) -->
+                <li class="sidebar-nav-item">
+                    <a href="/admin-panel/ventas/" class="sidebar-nav-link {% if request.path == '/admin-panel/ventas/' %}active{% endif %}">
+                        <i class="fa fa-file-text-o nav-icon"></i>
+                        <span class="nav-text">
+                            {% if rol_usuario == 'CLIENTE' %}
+                                Mis Compras
+                            {% else %}
+                                Historial de Ventas
+                            {% endif %}
+                        </span>
+                    </a>
+                </li>
+
+                <!-- 6. GESTIÓN DE USUARIOS (SOLO ADMINISTRADOR) -->
+                {% if rol_usuario == 'ADMIN' %}
+                <li class="sidebar-nav-item">
+                    <a href="/admin-panel/usuarios/" class="sidebar-nav-link {% if '/usuarios/' in request.path %}active{% endif %}">
+                        <i class="fa fa-id-badge nav-icon"></i>
+                        <span class="nav-text">Gestión Usuarios</span>
+                    </a>
+                </li>
+                {% endif %}
+
+            </ul>
+        </div>
+
+        <!-- FOOTER DE LA SIDEBAR (CERRAR SESIÓN) -->
+        <div class="sidebar-footer-box">
+            <a href="/salir/" class="btn-sidebar-exit">
+                <i class="fa fa-sign-out me-2"></i> Cerrar Sesión
+            </a>
+        </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL DE CONTENIDO -->
+    <div class="main-content-area">
+        <!-- TOPBAR SUPERIOR -->
+        <header class="top-navbar">
+            <button class="btn btn-dark d-lg-none me-3" id="sidebarToggle" type="button" aria-label="Abrir Menú">
+                <i class="fa fa-bars"></i>
+            </button>
+            <div class="top-navbar-brand d-flex align-items-center">
+                <i class="fa fa-car text-primary me-2 fs-5"></i>
+                <span class="fw-bold fs-5 text-dark">JEI JEI AUTOS</span>
+                <span class="badge bg-light text-secondary border ms-3 d-none d-md-inline-block">
+                    Plataforma Automotriz
+                </span>
+            </div>
+            <div class="ms-auto d-flex align-items-center">
+                <a href="/" class="btn btn-outline-primary btn-sm me-3" target="_blank">
+                    <i class="fa fa-home me-1"></i> Ir a Inicio
+                </a>
+                <div class="user-pill d-none d-sm-flex align-items-center bg-light border rounded-pill px-3 py-1 me-2">
+                    <i class="fa fa-user-circle text-primary me-2 fs-5"></i>
+                    <div>
+                        <div class="fw-bold small lh-1">{{ user.username }}</div>
+                        <span class="text-muted" style="font-size: 0.7rem;">{{ rol_nombre }}</span>
+                    </div>
+                </div>
+                <a href="/salir/" class="btn btn-danger btn-sm" title="Cerrar sesión">
+                    <i class="fa fa-sign-out"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- CONTENIDO ESPECÍFICO DE CADA VISTA -->
+        <div class="page-body-content">

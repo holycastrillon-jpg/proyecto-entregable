@@ -1,0 +1,123 @@
+{% load static %}
+{% include 'Inc/header_pub.html' %}
+
+<div class="container my-5">
+    <div class="section-header mb-5">
+        <h1>Nuestros <span class="gold">Servicios</span></h1>
+        <p>Soluciones automotrices especializadas en JEI JEI AUTOS</p>
+    </div>
+
+    <div class="row g-4">
+        {% for s in servicios %}
+        <div class="col-md-4">
+            <div class="card card-vehiculo h-100 d-flex flex-column">
+                {% if s.imagen %}
+                <img src="{{ s.imagen.url }}" class="card-img-top" alt="{{ s.titulo }}" style="height: 220px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center" style="height: 220px; background: #12131c;">
+                    <i class="fa fa-wrench" style="font-size: 3.5rem; color: var(--gold);"></i>
+                </div>
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <span class="badge-vehiculo mb-2 align-self-start">Servicio Especializado</span>
+                    <h4 class="card-title fw-bold mb-2">{{ s.titulo }}</h4>
+                    <p class="small mb-3" style="color: #94a3b8;">{{ s.descripcion_corta }}</p>
+
+                    <div class="mt-auto pt-2">
+                        {% if s.precio_estimado %}
+                        <p class="precio-vehiculo mb-3">Tarifa estimada: {{ s.precio_estimado|cop }}</p>
+                        {% endif %}
+                        <button type="button" class="btn-hero-primary w-100 justify-content-center py-2"
+                                onclick="abrirModalServicio(this)"
+                                data-titulo="{{ s.titulo|escape }}"
+                                data-corta="{{ s.descripcion_corta|escape }}"
+                                data-detallada="{{ s.descripcion_detallada|escape }}"
+                                data-precio="{% if s.precio_estimado %}{{ s.precio_estimado|cop }}{% else %}Consultar{% endif %}"
+                                data-imagen="{% if s.imagen %}{{ s.imagen.url }}{% endif %}">
+                            <i class="fa fa-eye"></i> Ver más
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center">No hay servicios registrados actualmente.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- MODAL EMERGENTE: DETALLE COMPLETO DEL SERVICIO -->
+<div class="modal fade" id="modalDetalleServicio" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="background: #12131c; border: 1px solid rgba(201, 168, 76, 0.45); color: #f3f4f6; border-radius: 16px;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                <h5 class="modal-title fw-bold" id="modalServTitulo" style="color: #c9a84c;">Detalle del Servicio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalServImgWrap" class="mb-3 text-center d-none">
+                    <img id="modalServImg" src="" alt="Servicio" style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(201, 168, 76, 0.3);">
+                </div>
+                <p id="modalServCorta" class="fw-semibold mb-3" style="color: #cbd5e1; font-size: 1rem;"></p>
+                <div id="modalServDetallada" style="color: #94a3b8; font-size: 0.95rem; line-height: 1.7; white-space: pre-line;"></div>
+                <div class="mt-4 p-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-2"
+                     style="background: rgba(201, 168, 76, 0.08); border: 1px solid rgba(201, 168, 76, 0.25);">
+                    <div>
+                        <small style="color: #94a3b8; display: block;">Tarifa estimada</small>
+                        <strong id="modalServPrecio" style="color: #c9a84c; font-size: 1.25rem;"></strong>
+                    </div>
+                    <a id="modalServWA" href="#" target="_blank" class="btn btn-success fw-bold px-4">
+                        <i class="fa fa-whatsapp me-1"></i> Solicitar por WhatsApp
+                    </a>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function limpiarTextoServicio(txt) {
+    if (!txt) return '';
+    return txt
+        .replace(/\\u005Cu000D\\u005Cu000A/gi, '\n')
+        .replace(/\\u000D\\u000A/gi, '\n')
+        .replace(/\\u000D|\\u000A/gi, '\n')
+        .replace(/\\u002D/gi, '- ')
+        .replace(/\\n/g, '\n');
+}
+
+function abrirModalServicio(btn) {
+    const titulo = btn.getAttribute('data-titulo') || '';
+    const corta = btn.getAttribute('data-corta') || '';
+    const detallada = limpiarTextoServicio(btn.getAttribute('data-detallada') || '');
+    const precio = btn.getAttribute('data-precio') || 'Consultar';
+    const imagen = btn.getAttribute('data-imagen') || '';
+
+    document.getElementById('modalServTitulo').textContent = titulo;
+    document.getElementById('modalServCorta').textContent = corta;
+    document.getElementById('modalServDetallada').textContent = detallada;
+    document.getElementById('modalServPrecio').textContent = precio;
+
+    const imgWrap = document.getElementById('modalServImgWrap');
+    const imgEl = document.getElementById('modalServImg');
+    if (imagen) {
+        imgEl.src = imagen;
+        imgWrap.classList.remove('d-none');
+    } else {
+        imgWrap.classList.add('d-none');
+    }
+
+    const msg = `Hola JEI JEI AUTOS! Estoy interesado en el servicio: ${titulo} (${precio}). Quisiera más información.`;
+    document.getElementById('modalServWA').href = `https://wa.me/573001234567?text=${encodeURIComponent(msg)}`;
+
+    new bootstrap.Modal(document.getElementById('modalDetalleServicio')).show();
+}
+</script>
+
+{% include 'Inc/footer_pub.html' %}

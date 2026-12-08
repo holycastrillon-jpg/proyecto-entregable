@@ -1,0 +1,129 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}Listado de Servicios | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">Listado de <span>Servicios</span></h1>
+    <a href="{% url 'servicios_nuevo' %}" class="btn-gold-action">
+        <i class="fa fa-plus"></i> Nuevo Servicio
+    </a>
+</div>
+
+<div class="panel-table-card">
+    <div class="table-responsive">
+        <table class="panel-dark-table">
+            <thead>
+                <tr>
+                    <th>Imagen</th>
+                    <th>Título</th>
+                    <th>Descripción Corta</th>
+                    <th>Precio Estimado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in servicios %}
+                <tr>
+                    <td>
+                        {% if s.imagen %}
+                        <img src="{{ s.imagen.url }}" alt="{{ s.titulo }}" class="thumb-item">
+                        {% else %}
+                        <div class="thumb-item d-flex align-items-center justify-content-center">
+                            <i class="fa fa-wrench" style="color: var(--gold);"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight: 700; color: #ffffff;">{{ s.titulo }}</td>
+                    <td style="color: #cbd5e1; max-width: 340px;">{{ s.descripcion_corta }}</td>
+                    <td class="precio-gold">{% if s.precio_estimado %}{{ s.precio_estimado|cop }}{% else %}Consultar{% endif %}</td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="btn-row-edit border-0" title="Editar en ventana"
+                                onclick="abrirModalEditarServicio(this)"
+                                data-id="{{ s.id }}"
+                                data-titulo="{{ s.titulo|escapejs }}"
+                                data-corta="{{ s.descripcion_corta|escapejs }}"
+                                data-detallada="{{ s.descripcion_detallada|escapejs }}"
+                                data-precio="{{ s.precio_estimado|floatformat:0|default:'' }}">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <form action="{% url 'servicios_eliminar' s.id %}" method="POST" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar este servicio?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-row-delete border-0" title="Eliminar">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4" style="color: var(--text-muted);">
+                        No hay servicios registrados todavía.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- VENTANA MODAL PARA EDITAR SERVICIO -->
+<div class="modal fade" id="modalEditarServicio" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: #12131c; border: 1px solid var(--gold-dim); color: #f3f4f6;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <h5 class="modal-title fw-bold" style="color: var(--gold);">
+                    <i class="fa fa-wrench me-2"></i>Editar Servicio
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEditarServicioModal" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Título del Servicio *</label>
+                            <input type="text" name="titulo" id="editServTitulo" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Precio Estimado (COP)</label>
+                            <input type="number" step="1" min="0" name="precio_estimado" id="editServPrecio" class="form-control" placeholder="Ej: 2500000">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción Corta *</label>
+                            <input type="text" name="descripcion_corta" id="editServCorta" class="form-control" maxlength="255" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción Detallada *</label>
+                            <textarea name="descripcion_detallada" id="editServDetallada" rows="3" class="form-control" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Cambiar Imagen <small class="text-muted">(opcional)</small></label>
+                            <input type="file" name="imagen" accept="image/*" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-gold-action"><i class="fa fa-save"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function abrirModalEditarServicio(btn) {
+    const id = btn.getAttribute('data-id');
+    document.getElementById('formEditarServicioModal').action = '/admin-panel/servicios/editar/' + id + '/';
+    document.getElementById('editServTitulo').value = btn.getAttribute('data-titulo');
+    document.getElementById('editServCorta').value = btn.getAttribute('data-corta');
+    document.getElementById('editServDetallada').value = btn.getAttribute('data-detallada');
+    document.getElementById('editServPrecio').value = btn.getAttribute('data-precio');
+    new bootstrap.Modal(document.getElementById('modalEditarServicio')).show();
+}
+</script>
+{% endblock %}

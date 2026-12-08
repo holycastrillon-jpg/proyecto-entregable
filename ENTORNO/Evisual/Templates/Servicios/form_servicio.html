@@ -1,0 +1,55 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}{% if servicio %}Editar Servicio{% else %}Nuevo Servicio{% endif %} | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">{% if servicio %}Editar{% else %}Nuevo{% endif %} <span>Servicio</span></h1>
+    <a href="{% url 'servicios_listar' %}" class="btn-topbar-home">
+        <i class="fa fa-arrow-left"></i> Volver al Listado
+    </a>
+</div>
+
+{% if alerta %}
+<div class="alert alert-{{ alerta.tipo|default:'danger' }} mb-3">{{ alerta.texto }}</div>
+{% endif %}
+
+<div class="panel-form-card" style="max-width: 780px;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Título del Servicio *</label>
+                <input type="text" name="titulo" class="form-control" value="{{ servicio.titulo|default:'' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Precio Estimado (COP)</label>
+                <input type="number" step="1" min="0" name="precio_estimado" class="form-control" value="{{ servicio.precio_estimado|floatformat:0|default:'' }}" placeholder="Ej: 2500000">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Descripción Corta *</label>
+                <input type="text" name="descripcion_corta" class="form-control" value="{{ servicio.descripcion_corta|default:'' }}" maxlength="255" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Descripción Detallada *</label>
+                <textarea name="descripcion_detallada" rows="4" class="form-control" required>{{ servicio.descripcion_detallada|default:'' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Imagen del Servicio {% if not servicio %}*{% endif %}</label>
+                {% if servicio and servicio.imagen %}
+                <div class="mb-2">
+                    <img src="{{ servicio.imagen.url }}" alt="{{ servicio.titulo }}" style="height: 80px; border-radius: 8px; border: 1px solid var(--gold-dim);">
+                </div>
+                {% endif %}
+                <input type="file" name="imagen" accept="image/*" class="form-control" {% if not servicio %}required{% endif %}>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn-gold-action">
+                <i class="fa fa-save"></i> Guardar Servicio
+            </button>
+            <a href="{% url 'servicios_listar' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

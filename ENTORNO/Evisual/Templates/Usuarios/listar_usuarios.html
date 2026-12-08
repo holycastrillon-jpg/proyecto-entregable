@@ -1,0 +1,218 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}Gestión de Usuarios | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">Gestión de <span>Usuarios y Roles</span></h1>
+    <button type="button" class="btn-gold-action" data-bs-toggle="modal" data-bs-target="#modalCrearUsuario">
+        <i class="fa fa-user-plus"></i> Nuevo Operario / Usuario
+    </button>
+</div>
+
+{% if alerta %}
+<div class="alert alert-{{ alerta.tipo|default:'info' }} alert-dismissible fade show mb-3" role="alert">
+    <i class="fa fa-{% if alerta.tipo == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
+    {{ alerta.texto }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="panel-table-card">
+    <div class="table-responsive">
+        <table class="panel-dark-table">
+            <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>Usuario</th>
+                    <th>Nombre Completo</th>
+                    <th>Correo</th>
+                    <th>Rol Asignado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>
+                        {% if u.perfil.foto %}
+                        <img src="{{ u.perfil.foto.url }}" alt="{{ u.username }}"
+                             class="rounded-circle role-ring-{% if u.is_superuser or u.perfil.rol == 'ADMIN' %}admin{% elif u.perfil.rol == 'OPERARIO' %}operario{% else %}cliente{% endif %}"
+                             style="width: 40px; height: 40px; object-fit: cover; border: 2px solid var(--gold);">
+                        {% else %}
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                             style="width: 40px; height: 40px; background: #1e293b; color: var(--gold); border: 1.5px solid var(--gold-dim);">
+                            <i class="fa fa-user"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight: 700; color: var(--gold);">{{ u.username }}</td>
+                    <td style="font-weight: 600; color: #ffffff;">{{ u.get_full_name|default:u.username }}</td>
+                    <td>{{ u.email|default:"—" }}</td>
+                    <td>
+                        {% if u.is_superuser or u.perfil.rol == 'ADMIN' %}
+                            <span class="role-badge role-badge-admin">Administrador</span>
+                        {% elif u.perfil.rol == 'OPERARIO' %}
+                            <span class="role-badge role-badge-operario">Operario</span>
+                        {% else %}
+                            <span class="role-badge role-badge-cliente">Cliente</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="btn-row-edit border-0" title="Editar en ventana"
+                                onclick="abrirModalEditarUsuario(this)"
+                                data-id="{{ u.id }}"
+                                data-username="{{ u.username|escapejs }}"
+                                data-nombre="{{ u.first_name|escapejs }}"
+                                data-apellido="{{ u.last_name|escapejs }}"
+                                data-email="{{ u.email|escapejs }}"
+                                data-rol="{% if u.is_superuser %}ADMIN{% else %}{{ u.perfil.rol|default:'CLIENTE' }}{% endif %}">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            {% if u.id != user.id %}
+                            <form action="{% url 'usuarios_eliminar' u.id %}" method="POST" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar a {{ u.username }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-row-delete border-0" title="Eliminar">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="badge bg-success ms-1">Tu Sesión</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4" style="color: var(--text-muted);">
+                        No hay usuarios registrados todavía.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL CREAR OPERARIO / USUARIO -->
+<div class="modal fade" id="modalCrearUsuario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: #12131c; border: 1px solid var(--gold-dim); color: #f3f4f6;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <h5 class="modal-title fw-bold" style="color: var(--gold);">
+                    <i class="fa fa-user-plus me-2"></i>Registrar Operario o Usuario
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Usuario *</label>
+                            <input type="text" name="username" class="form-control" placeholder="Ej: operario1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rol Asignado *</label>
+                            <select name="rol" class="form-select" required>
+                                <option value="OPERARIO" selected>Operario (Vender y Ver Productos)</option>
+                                <option value="ADMIN">Administrador (Control Total)</option>
+                                <option value="CLIENTE">Cliente (Catálogo y Compra)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nombres *</label>
+                            <input type="text" name="nombre" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Apellidos *</label>
+                            <input type="text" name="apellido" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correo Electrónico *</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contraseña (mín. 10 car. y 1 mayúscula) *</label>
+                            <input type="password" name="password" class="form-control" minlength="10" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-gold-action"><i class="fa fa-save"></i> Guardar en Base de Datos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR USUARIO -->
+<div class="modal fade" id="modalEditarUsuario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: #12131c; border: 1px solid var(--gold-dim); color: #f3f4f6;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <h5 class="modal-title fw-bold" style="color: var(--gold);">
+                    <i class="fa fa-pencil me-2"></i>Editar Usuario: <span id="editUserTitle" class="text-white"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEditarUsuarioModal" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="from_modal" value="1">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nombres *</label>
+                            <input type="text" name="nombre" id="editUsrNombre" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Apellidos</label>
+                            <input type="text" name="apellido" id="editUsrApellido" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correo Electrónico *</label>
+                            <input type="email" name="email" id="editUsrEmail" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rol Asignado *</label>
+                            <select name="rol" id="editUsrRol" class="form-select">
+                                <option value="ADMIN">Administrador (Control Total)</option>
+                                <option value="OPERARIO">Operario (Vender y Ver Productos)</option>
+                                <option value="CLIENTE">Cliente (Catálogo y Compra)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Cambiar Foto de Perfil <small class="text-muted">(opcional)</small></label>
+                            <input type="file" name="foto" accept="image/*" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nueva Contraseña <small class="text-muted">(opcional)</small></label>
+                            <input type="password" name="nueva_password" class="form-control" placeholder="Mínimo 10 car. y 1 mayúscula">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-gold-action"><i class="fa fa-save"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function abrirModalEditarUsuario(btn) {
+    const id = btn.getAttribute('data-id');
+    document.getElementById('formEditarUsuarioModal').action = '/admin-panel/usuarios/editar/' + id + '/';
+    document.getElementById('editUserTitle').textContent = btn.getAttribute('data-username');
+    document.getElementById('editUsrNombre').value = btn.getAttribute('data-nombre');
+    document.getElementById('editUsrApellido').value = btn.getAttribute('data-apellido');
+    document.getElementById('editUsrEmail').value = btn.getAttribute('data-email');
+    document.getElementById('editUsrRol').value = btn.getAttribute('data-rol');
+    new bootstrap.Modal(document.getElementById('modalEditarUsuario')).show();
+}
+</script>
+{% endblock %}

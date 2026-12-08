@@ -1,0 +1,86 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}{% if es_cliente %}Comprar Vehículo{% else %}Registrar Venta{% endif %} | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">
+        {% if es_cliente %}Compra Online de <span>Vehículo</span>{% else %}Registrar <span>Venta Directa</span>{% endif %}
+    </h1>
+    <a href="{% url 'ventas_listar' %}" class="btn-topbar-home">
+        <i class="fa fa-file-text-o"></i> {% if es_cliente %}Mis Compras{% else %}Ver Historial{% endif %}
+    </a>
+</div>
+
+{% if alerta %}
+<div class="alert alert-{{ alerta.tipo|default:'danger' }} mb-3">{{ alerta.texto }}</div>
+{% endif %}
+
+<div class="panel-form-card" style="max-width: 820px;">
+    <div class="mb-3">
+        {% if es_cliente %}
+        <span class="canal-badge-online"><i class="fa fa-globe"></i> Canal: Compra Online (Cliente)</span>
+        {% else %}
+        <span class="canal-badge-presencial"><i class="fa fa-user-tie"></i> Canal: Venta Directa ({{ rol_nombre }}: {{ request.user.username }})</span>
+        {% endif %}
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row g-3">
+            {% if es_cliente %}
+            <div class="col-md-6">
+                <label class="form-label">Comprador (Tu Cuenta)</label>
+                <input type="text" class="form-control" value="{{ cliente_del_usuario.nombres }} {{ cliente_del_usuario.apellidos }} ({{ request.user.email }})" disabled>
+            </div>
+            {% else %}
+            <div class="col-md-6">
+                <label class="form-label">Cliente *</label>
+                <select name="cliente_id" class="form-select" required>
+                    <option value="">Selecciona un cliente...</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id }}">{{ c.nombres }} {{ c.apellidos }} ({{ c.documento }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="col-md-6">
+                <label class="form-label">Vehículo / Producto *</label>
+                <select name="producto_id" class="form-select" required>
+                    <option value="">Selecciona un vehículo...</option>
+                    {% for p in productos %}
+                    <option value="{{ p.id }}" {% if producto_preseleccionado_id|stringformat:'s' == p.id|stringformat:'s' %}selected{% endif %}>
+                        {{ p.nombre }}{% if p.marca %} ({{ p.marca }} {{ p.modelo|default:'' }}){% endif %} — {{ p.precio|cop }} (Stock: {{ p.stock }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Cantidad *</label>
+                <input type="number" name="cantidad" min="1" value="1" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Método de Pago *</label>
+                {% if es_cliente %}
+                <input type="hidden" name="metodo_pago" value="TARJETA">
+                <input type="text" class="form-control" value="Tarjeta Débito / Crédito (Obligatorio en Compra Online)" disabled>
+                {% else %}
+                <select name="metodo_pago" class="form-select" required>
+                    <option value="EFECTIVO">Efectivo</option>
+                    <option value="TARJETA">Tarjeta Débito / Crédito</option>
+                </select>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn-gold-action">
+                <i class="fa fa-check"></i> {% if es_cliente %}Confirmar Compra Online{% else %}Registrar Venta{% endif %}
+            </button>
+            <a href="{% url 'ventas_listar' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

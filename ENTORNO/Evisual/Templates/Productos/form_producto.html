@@ -1,0 +1,99 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}{% if producto %}Editar Vehículo{% else %}Nuevo Vehículo{% endif %} | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">{% if producto %}Editar{% else %}Nuevo{% endif %} <span>Vehículo / Producto</span></h1>
+    <a href="{% url 'productos_listar' %}" class="btn-topbar-home">
+        <i class="fa fa-arrow-left"></i> Volver al Listado
+    </a>
+</div>
+
+{% if alerta %}
+<div class="alert alert-{{ alerta.tipo|default:'danger' }} mb-3">{{ alerta.texto }}</div>
+{% endif %}
+
+<div class="panel-form-card" style="max-width: 860px;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Código</label>
+                <input type="text" name="codigo" class="form-control" value="{{ producto.codigo|default:'' }}" placeholder="Automático si se deja vacío">
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Nombre / Título del Vehículo *</label>
+                <input type="text" name="nombre" class="form-control" value="{{ producto.nombre|default:'' }}" placeholder="Ej: LAMBORGHINI REVUELTO 2026" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Marca *</label>
+                <input type="text" name="marca" class="form-control" value="{{ producto.marca|default:'' }}" placeholder="Ej: Toyota, BMW, Lamborghini" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Modelo *</label>
+                <input type="text" name="modelo" class="form-control" value="{{ producto.modelo|default:'' }}" placeholder="Ej: Sequoia 1794, Revuelto" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Año</label>
+                <input type="text" name="anio" class="form-control" value="{{ producto.anio|default:'2026' }}" placeholder="Ej: 2026">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Transmisión</label>
+                <select name="transmision" class="form-select">
+                    <option value="">Seleccionar...</option>
+                    <option value="Automática" {% if producto.transmision == 'Automática' %}selected{% endif %}>Automática</option>
+                    <option value="Manual" {% if producto.transmision == 'Manual' %}selected{% endif %}>Manual</option>
+                    <option value="Secuencial" {% if producto.transmision == 'Secuencial' %}selected{% endif %}>Secuencial</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Combustible</label>
+                <select name="combustible" class="form-select">
+                    <option value="">Seleccionar...</option>
+                    <option value="Gasolina" {% if producto.combustible == 'Gasolina' %}selected{% endif %}>Gasolina</option>
+                    <option value="Híbrido" {% if producto.combustible == 'Híbrido' %}selected{% endif %}>Híbrido</option>
+                    <option value="Eléctrico" {% if producto.combustible == 'Eléctrico' %}selected{% endif %}>Eléctrico</option>
+                    <option value="Diésel" {% if producto.combustible == 'Diésel' %}selected{% endif %}>Diésel</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Color</label>
+                <input type="text" name="color" class="form-control" value="{{ producto.color|default:'' }}" placeholder="Ej: Blanco Perla, Negro">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Precio (COP - Pesos Colombianos) *</label>
+                <input type="number" step="1" min="0" name="precio" class="form-control" value="{{ producto.precio|floatformat:0|default:'' }}" placeholder="Ej: 185000000" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Stock Disponible *</label>
+                <input type="number" name="stock" min="0" class="form-control" value="{{ producto.stock|default:1 }}" required>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Descripción y Especificaciones</label>
+                <textarea name="descripcion" rows="3" class="form-control" placeholder="Motor, equipamiento, detalles de exportación...">{{ producto.descripcion|default:'' }}</textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Imagen del Vehículo {% if not producto %}*{% endif %}</label>
+                {% if producto and producto.imagen %}
+                <div class="mb-2">
+                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" style="height: 80px; border-radius: 8px; border: 1px solid var(--gold-dim);">
+                </div>
+                {% endif %}
+                <input type="file" name="imagen" accept="image/*" class="form-control" {% if not producto %}required{% endif %}>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn-gold-action">
+                <i class="fa fa-save"></i> Guardar Vehículo
+            </button>
+            <a href="{% url 'productos_listar' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

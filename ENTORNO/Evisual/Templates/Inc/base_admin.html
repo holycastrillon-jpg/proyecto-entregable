@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Panel Administrativo | JEI JEI AUTOS{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'Css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'Css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Css/admin_gold.css' %}?v=7">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        });
+    </script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div>
+                <div class="sidebar-brand-box justify-content-center">
+                    <img src="{% static 'Img/logo-jeijei.jpg' %}" alt="JEI JEI AUTOS"
+                         style="height: 84px; width: auto; object-fit: contain; border-radius: 10px;">
+                </div>
+
+                <!-- TARJETA DE USUARIO CON FOTO DE PERFIL Y COLOR SEGÚN ROL -->
+                <a href="{% url 'mi_cuenta' %}" class="sidebar-user-card text-decoration-none" title="Ver o editar mi perfil">
+                    <span class="sidebar-user-avatar role-ring-{{ rol_usuario|lower|default:'cliente' }}">
+                        {% if foto_perfil_url %}
+                        <img src="{{ foto_perfil_url }}" alt="{{ request.user.username }}">
+                        {% else %}
+                        <i class="fa fa-user"></i>
+                        {% endif %}
+                    </span>
+                    <div style="min-width:0;">
+                        <div class="sidebar-user-title text-truncate">{{ request.user.first_name|default:request.user.username }}</div>
+                        <span class="sidebar-role-badge role-badge-{{ rol_usuario|lower|default:'cliente' }}">
+                            {{ rol_nombre }}
+                        </span>
+                    </div>
+                </a>
+
+                <div class="sidebar-section-label">Portal Público</div>
+                <div class="sidebar-nav-list">
+                    <a href="{% url 'inicio' %}" class="sidebar-link" target="_blank">
+                        <span class="sidebar-link-left"><i class="fa fa-home"></i> Inicio (Ver Web)</span>
+                        <i class="fa fa-external-link" style="font-size: 0.72rem; color: var(--text-muted);"></i>
+                    </a>
+                </div>
+
+                <div class="sidebar-section-label">Módulos Disponibles</div>
+                <div class="sidebar-nav-list">
+                    {% if es_admin %}
+                    <a href="{% url 'dashboard' %}" class="sidebar-link {% if '/dashboard/' in request.path %}active{% endif %}">
+                        <span class="sidebar-link-left"><i class="fa fa-bar-chart"></i> Dashboard</span>
+                    </a>
+                    {% endif %}
+
+                    {% if es_admin or es_operario %}
+                    <a href="{% url 'clientes_listar' %}" class="sidebar-link {% if '/clientes/' in request.path %}active{% endif %}">
+                        <span class="sidebar-link-left"><i class="fa fa-users"></i> Clientes</span>
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'productos_listar' %}" class="sidebar-link {% if '/productos/' in request.path %}active{% endif %}">
+                        <span class="sidebar-link-left">
+                            <i class="fa fa-car"></i>
+                            {% if es_cliente %}Ver Autos Disponibles{% else %}Productos / Autos{% endif %}
+                        </span>
+                    </a>
+
+                    {% if es_admin %}
+                    <a href="{% url 'servicios_listar' %}" class="sidebar-link {% if '/servicios/' in request.path %}active{% endif %}">
+                        <span class="sidebar-link-left"><i class="fa fa-wrench"></i> Servicios</span>
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'ventas_registrar' %}" class="sidebar-link {% if '/ventas/nueva/' in request.path %}active{% endif %}">
+                        <span class="sidebar-link-left">
+                            <i class="fa fa-shopping-cart"></i>
+                            {% if es_cliente %}Comprar / Adquirir{% else %}Registrar Venta{% endif %}
+                        </span>
+                    </a>
+
+                    <a href="{% url 'ventas_listar' %}" class="sidebar-link {% if request.path == '/admin-panel/ventas/' %}active{% endif %}">
+                        <span class="sidebar-link-left">
+                            <i class="fa fa-file-text-o"></i>
+                            {% if es_cliente %}Mis Compras{% else %}Historial de Ventas{% endif %}
+                        </span>
+                    </a>
+
+                    {% if es_admin %}
+                    <a href="{% url 'usuarios_listar' %}" class="sidebar-link {% if '/usuarios/' in request.path %}active{% endif %}">
+                        <span class="sidebar-link-left"><i class="fa fa-id-card-o"></i> Gestión Usuarios</span>
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'mi_cuenta' %}" class="sidebar-link {% if '/mi-cuenta/' in request.path %}active{% endif %}">
+                        <span class="sidebar-link-left"><i class="fa fa-user-circle"></i> Mi Perfil / Foto</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-bottom-box">
+                <a href="{% url 'salir' %}" class="btn-sidebar-logout">
+                    <i class="fa fa-sign-out"></i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <div class="admin-main-col">
+            <header class="admin-topbar">
+                <div class="topbar-left-group">
+                    <img src="{% static 'Img/logo-jeijei.jpg' %}" alt="JEI JEI AUTOS"
+                         style="height: 46px; width: auto; object-fit: contain; border-radius: 8px;">
+                    <span class="topbar-pill">Plataforma Automotriz</span>
+                </div>
+
+                <div class="topbar-right-group">
+                    <a href="{% url 'inicio' %}" class="btn-topbar-home" target="_blank">
+                        <i class="fa fa-home"></i> Ir a Inicio
+                    </a>
+
+                    <a href="{% url 'mi_cuenta' %}" class="topbar-user-chip text-decoration-none" title="Mi Perfil y Foto">
+                        <span class="topbar-user-icon role-ring-{{ rol_usuario|lower|default:'cliente' }}">
+                            {% if foto_perfil_url %}
+                            <img src="{{ foto_perfil_url }}" alt="{{ request.user.username }}">
+                            {% else %}
+                            <i class="fa fa-user"></i>
+                            {% endif %}
+                        </span>
+                        <div>
+                            <div class="topbar-user-name">{{ request.user.username }}</div>
+                            <div class="topbar-user-role">
+                                <span class="role-badge role-badge-{{ rol_usuario|lower|default:'cliente' }}" style="margin-top:0;font-size:0.6rem;padding:1px 6px;">
+                                    {{ rol_nombre }}
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="{% url 'salir' %}" class="btn-topbar-exit" title="Cerrar sesión">
+                        <i class="fa fa-sign-out"></i>
+                    </a>
+                </div>
+            </header>
+
+            <main class="admin-content-area">
+                {% if alerta_sesion %}
+                <div class="alert alert-{{ alerta_sesion.tipo|default:'info' }} alert-dismissible fade show mb-3" role="alert">
+                    <i class="fa fa-info-circle me-2"></i>{{ alerta_sesion.texto }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="admin-footer">
+                © 2026 <strong>JEI JEI AUTOS</strong> — Sistema de Control y Gestión Automotriz. Todos los derechos reservados.
+            </footer>
+        </div>
+    </div>
+
+    <script src="{% static 'Js/bootstrap.bundle.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

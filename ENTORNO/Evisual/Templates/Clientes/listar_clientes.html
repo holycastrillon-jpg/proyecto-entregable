@@ -1,0 +1,135 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}Listado de Clientes | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">Listado de <span>Clientes</span></h1>
+    <a href="{% url 'clientes_nuevo' %}" class="btn-gold-action">
+        <i class="fa fa-plus"></i> Nuevo Cliente
+    </a>
+</div>
+
+<div class="panel-table-card">
+    <div class="table-responsive">
+        <table class="panel-dark-table">
+            <thead>
+                <tr>
+                    <th>Documento</th>
+                    <th>Nombres</th>
+                    <th>Apellidos</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Dirección</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in clientes %}
+                <tr>
+                    <td style="font-weight: 700; color: var(--gold);">{{ c.documento }}</td>
+                    <td style="font-weight: 600; color: #ffffff;">{{ c.nombres }}</td>
+                    <td>{{ c.apellidos }}</td>
+                    <td>{{ c.correo }}</td>
+                    <td>{{ c.telefono }}</td>
+                    <td style="color: #cbd5e1;">{{ c.direccion }}</td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="btn-row-edit border-0" title="Editar en ventana"
+                                onclick="abrirModalEditarCliente(this)"
+                                data-id="{{ c.id }}"
+                                data-documento="{{ c.documento|escapejs }}"
+                                data-nombres="{{ c.nombres|escapejs }}"
+                                data-apellidos="{{ c.apellidos|escapejs }}"
+                                data-correo="{{ c.correo|escapejs }}"
+                                data-telefono="{{ c.telefono|escapejs }}"
+                                data-direccion="{{ c.direccion|default:''|escapejs }}">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            {% if es_admin %}
+                            <form action="{% url 'clientes_eliminar' c.id %}" method="POST" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar este cliente?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-row-delete border-0" title="Eliminar">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4" style="color: var(--text-muted);">
+                        No hay clientes registrados todavía.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- VENTANA MODAL PARA EDITAR CLIENTE -->
+<div class="modal fade" id="modalEditarCliente" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: #12131c; border: 1px solid var(--gold-dim); color: #f3f4f6;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <h5 class="modal-title fw-bold" style="color: var(--gold);">
+                    <i class="fa fa-pencil me-2"></i>Editar Información del Cliente
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEditarClienteModal" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Documento *</label>
+                            <input type="text" name="documento" id="editCliDoc" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Nombres *</label>
+                            <input type="text" name="nombres" id="editCliNom" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Apellidos *</label>
+                            <input type="text" name="apellidos" id="editCliApe" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correo *</label>
+                            <input type="email" name="correo" id="editCliCor" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Teléfono *</label>
+                            <input type="text" name="telefono" id="editCliTel" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Dirección</label>
+                            <input type="text" name="direccion" id="editCliDir" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-gold-action"><i class="fa fa-save"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function abrirModalEditarCliente(btn) {
+    const id = btn.getAttribute('data-id');
+    document.getElementById('formEditarClienteModal').action = '/admin-panel/clientes/editar/' + id + '/';
+    document.getElementById('editCliDoc').value = btn.getAttribute('data-documento');
+    document.getElementById('editCliNom').value = btn.getAttribute('data-nombres');
+    document.getElementById('editCliApe').value = btn.getAttribute('data-apellidos');
+    document.getElementById('editCliCor').value = btn.getAttribute('data-correo');
+    document.getElementById('editCliTel').value = btn.getAttribute('data-telefono');
+    document.getElementById('editCliDir').value = btn.getAttribute('data-direccion');
+    new bootstrap.Modal(document.getElementById('modalEditarCliente')).show();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,492 @@
+{% load static %}
+{% include 'Inc/header_pub.html' %}
+
+<!-- =============================================
+     PÁGINA CONTÁCTENOS - JEI JEI AUTOS
+     Envío por WhatsApp + 15 Preguntas Frecuentes
+     ============================================= -->
+
+<style>
+.contacto-hero {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 60%, #16213e 100%);
+    padding: 4rem 0 3rem;
+    text-align: center;
+    color: #fff;
+}
+.contacto-hero h1 { color: #c9a84c; font-weight: 900; font-size: 2.8rem; }
+.contacto-hero p { color: #94a3b8; font-size: 1.1rem; }
+
+.contact-form-card {
+    background: #1a1a2e;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    padding: 2.5rem;
+    color: #e2e8f0;
+}
+.contact-form-card label { color: #c9a84c; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+.contact-form-card .form-control {
+    background: #0f172a;
+    border: 1px solid rgba(201,168,76,0.25);
+    color: #e2e8f0;
+    border-radius: 10px;
+}
+.contact-form-card .form-control:focus {
+    border-color: #c9a84c;
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+    background: #0f172a;
+    color: #fff;
+}
+.btn-whatsapp {
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff !important;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    padding: 0.85rem;
+    font-size: 1.05rem;
+    transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37,211,102,0.4); }
+
+.faq-section { background: #0f172a; padding: 4rem 0; }
+.faq-section h2 { color: #c9a84c; font-weight: 800; }
+
+.faq-accordion .accordion-item {
+    background: #1a1a2e;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 10px !important;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+}
+.faq-accordion .accordion-button {
+    background: #1a1a2e;
+    color: #e2e8f0;
+    font-weight: 600;
+    border-radius: 10px !important;
+}
+.faq-accordion .accordion-button:not(.collapsed) {
+    background: rgba(201,168,76,0.1);
+    color: #c9a84c;
+    box-shadow: none;
+}
+.faq-accordion .accordion-button::after {
+    filter: invert(1) sepia(1) saturate(2) hue-rotate(5deg);
+}
+.faq-accordion .accordion-body {
+    background: #0f172a;
+    color: #94a3b8;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+.btn-faq-wa {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #25D366; color: #fff; border: none;
+    border-radius: 8px; padding: 0.4rem 1rem;
+    font-size: 0.82rem; font-weight: 700; margin-top: 0.75rem;
+    text-decoration: none; transition: 0.2s;
+}
+.btn-faq-wa:hover { background: #1da851; color: #fff; }
+.contact-info-box {
+    background: #1a1a2e;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    padding: 2rem;
+    color: #e2e8f0;
+}
+.contact-info-box .info-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 1rem; }
+.contact-info-box .info-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: rgba(201,168,76,0.15);
+    display: flex; align-items: center; justify-content: center;
+    color: #c9a84c; font-size: 1.1rem; flex-shrink: 0;
+}
+.contact-info-box .info-text { font-size: 0.9rem; }
+.contact-info-box .info-text strong { color: #c9a84c; display: block; font-size: 0.78rem; text-transform: uppercase; }
+</style>
+
+<!-- HERO -->
+<div class="contacto-hero">
+    <div class="container">
+        <h1><i class="fa fa-whatsapp me-2"></i>Contáctenos</h1>
+        <p>Escríbenos directamente por WhatsApp. Responderemos a la brevedad.</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row g-5">
+        <!-- FORMULARIO -->
+        <div class="col-lg-7">
+            <div class="contact-form-card">
+                <h4 class="mb-1" style="color:#c9a84c;"><i class="fa fa-whatsapp me-2"></i>Enviar Mensaje por WhatsApp</h4>
+                <p class="small mb-4" style="color:#64748b;">Completa el formulario y te redirigiremos a WhatsApp con tu mensaje listo.</p>
+
+                <form id="formContactoWA" novalidate>
+                    <div class="mb-3">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="cNombre" class="form-control mt-1" placeholder="Tu nombre completo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Teléfono (opcional)</label>
+                        <input type="tel" id="cTelefono" class="form-control mt-1" placeholder="+57 300 000 0000">
+                    </div>
+                    <div class="mb-4">
+                        <label>Mensaje o Solicitud</label>
+                        <textarea id="cMensaje" rows="4" class="form-control mt-1" placeholder="Escribe aquí tu consulta sobre vehículos, precios, disponibilidad..." required></textarea>
+                    </div>
+                    <button type="button" class="btn-whatsapp w-100" onclick="enviarWhatsApp()">
+                        <i class="fa fa-whatsapp" style="font-size:1.3rem;"></i>
+                        Enviar Mensaje por WhatsApp
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- INFO DE CONTACTO -->
+        <div class="col-lg-5">
+            <div class="contact-info-box">
+                <h5 style="color:#c9a84c;" class="mb-3"><i class="fa fa-info-circle me-2"></i>Información de Contacto</h5>
+
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa fa-whatsapp"></i></div>
+                    <div class="info-text"><strong>WhatsApp</strong>+57 300 123 4567</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa fa-phone"></i></div>
+                    <div class="info-text"><strong>Teléfono</strong>(604) 555-0100</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa fa-envelope"></i></div>
+                    <div class="info-text"><strong>Correo</strong>ventas@jeijeiautos.com</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa fa-map-marker"></i></div>
+                    <div class="info-text"><strong>Dirección</strong>Cra. 50 #32-10, Medellín, Antioquia</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa fa-clock-o"></i></div>
+                    <div class="info-text"><strong>Horario</strong>Lun – Sáb: 8:00 AM – 6:00 PM</div>
+                </div>
+
+                <hr style="border-color:rgba(201,168,76,0.2);">
+                <div class="d-flex gap-3 mt-2">
+                    <a href="https://facebook.com/jeijeiautos" target="_blank" class="btn-faq-wa" style="background:#1877F2;"><i class="fa fa-facebook"></i> Facebook</a>
+                    <a href="https://instagram.com/jeijeiautos" target="_blank" class="btn-faq-wa" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);"><i class="fa fa-instagram"></i> Instagram</a>
+                    <a href="https://wa.me/573001234567" target="_blank" class="btn-faq-wa"><i class="fa fa-whatsapp"></i> WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN FAQ -->
+<div class="faq-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2><i class="fa fa-question-circle me-2"></i>Preguntas Frecuentes</h2>
+            <p style="color:#64748b;">Haz clic en cada pregunta para ver la respuesta. También puedes enviarnos el mensaje directamente por WhatsApp.</p>
+        </div>
+
+        <div class="accordion faq-accordion" id="faqAccordion">
+
+            <!-- FAQ 1 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        1. ¿Qué tipos de vehículos venden en JEI JEI AUTOS?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        En JEI JEI AUTOS comercializamos vehículos de lujo, SUVs, camionetas, sedanes, motocicletas de alta gama y vehículos de trabajo. Contamos con marcas como Toyota, BMW, Audi, Mercedes-Benz, Cadillac, Chevrolet, Hummer, Mazda, Yamaha, Ducati y Can-Am.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Quiero conocer todos los tipos de vehículos disponibles en su concesionario.');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar por WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        2. ¿Realizan exportaciones internacionales de vehículos?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sí, somos especializados en exportación de vehículos a diferentes países de Latinoamérica, el Caribe y otros mercados internacionales. Gestionamos toda la documentación aduanera, permisos de exportación y logística de transporte.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola! Quiero información sobre exportaciones internacionales de vehículos desde JEI JEI AUTOS. ¿A qué países exportan y cuál es el proceso?');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar exportación
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        3. ¿Cuáles son los métodos de pago aceptados?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Aceptamos: efectivo (COP / USD), transferencia bancaria nacional e internacional, tarjeta débito y crédito (Visa, Mastercard, Amex), transferencias SWIFT para clientes del exterior y criptomonedas seleccionadas (consultar disponibilidad).
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Quiero saber cuáles son los métodos de pago disponibles para comprar un vehículo. ¿Aceptan tarjeta de crédito y transferencia internacional?');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar métodos de pago
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 4 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                        4. ¿Ofrecen financiamiento para la compra de vehículos?
+                    </button>
+                </h2>
+                <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sí, contamos con alianzas con entidades financieras líderes como Bancolombia, Davivienda, Banco de Bogotá y cooperativas de crédito. Podemos asesorarle en planes de financiamiento con cuotas flexibles y tasas competitivas.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola! Estoy interesado en financiamiento para comprar un vehículo en JEI JEI AUTOS. ¿Qué opciones y tasas manejan actualmente?');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar financiamiento
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 5 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                        5. ¿Puedo apartar o reservar un vehículo antes de comprarlo?
+                    </button>
+                </h2>
+                <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Absolutamente. Puede reservar cualquier vehículo de nuestro inventario con un depósito del 10% del valor total. Esta reserva le garantiza el precio actual por hasta 15 días hábiles mientras gestiona su financiamiento o documentación.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Quiero apartar un vehículo. ¿Cuál es el proceso de reserva y qué monto debo pagar para asegurar el precio?');return false;">
+                            <i class="fa fa-whatsapp"></i> Reservar vehículo
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 6 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                        6. ¿Ofrecen servicio de postventa y mantenimiento?
+                    </button>
+                </h2>
+                <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sí, contamos con servicio de postventa integral que incluye: mantenimiento preventivo y correctivo, revisión técnico-mecánica, cambio de aceite, alineación y balanceo, y servicio de latonería y pintura. Agenda tu cita con nuestros técnicos especializados.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola! Compré un vehículo en JEI JEI AUTOS y quiero programar un servicio de postventa / mantenimiento. ¿Cómo puedo agendar mi cita?');return false;">
+                            <i class="fa fa-whatsapp"></i> Agendar postventa
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 7 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq7">
+                        7. ¿Cuánto tiempo dura el proceso de compra de un vehículo?
+                    </button>
+                </h2>
+                <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Para ventas de contado: el proceso puede completarse en 1 a 3 días hábiles incluyendo trámites de papeles. Para ventas con financiamiento: entre 5 y 10 días hábiles según la entidad financiera. Las exportaciones internacionales requieren entre 15 y 30 días hábiles.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Quiero saber cuánto tiempo tarda el proceso de compra de un vehículo, incluyendo trámites de documentación y entrega.');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar tiempos
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 8 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8">
+                        8. ¿Qué documentos necesito para comprar un vehículo?
+                    </button>
+                </h2>
+                <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Documentos requeridos: Cédula de ciudadanía (original y copia), RUT actualizado (personas jurídicas), soporte de ingresos o extractos bancarios (últimos 3 meses), referencias personales o comerciales, y para exportaciones: pasaporte vigente y documentación de empresa destino.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola! Voy a comprar un vehículo en JEI JEI AUTOS. ¿Qué documentos necesito llevar para hacer el trámite de compra?');return false;">
+                            <i class="fa fa-whatsapp"></i> Lista de documentos
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 9 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq9">
+                        9. ¿Los vehículos son nuevos, usados o de segunda mano?
+                    </button>
+                </h2>
+                <div id="faq9" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Manejamos ambas categorías. Nuestro inventario incluye vehículos 0 km (nuevos de agencia), seminuevos de baja rotación (menos de 20,000 km), y vehículos usados certificados que pasan por un riguroso proceso de inspección de 150 puntos antes de salir a la venta.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! ¿Manejan vehículos nuevos, seminuevos y usados? Quiero conocer las opciones disponibles en su inventario actual.');return false;">
+                            <i class="fa fa-whatsapp"></i> Ver inventario
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 10 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq10">
+                        10. ¿Los vehículos tienen garantía?
+                    </button>
+                </h2>
+                <div id="faq10" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Los vehículos nuevos tienen garantía de fábrica de 3 años o 100,000 km (según marca). Los seminuevos certificados tienen garantía de 1 año en tren motriz. Los usados tienen garantía de 90 días en motor y transmisión. Ofrecemos garantías extendidas adicionales.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola! Quiero saber qué tipo de garantía tienen los vehículos de JEI JEI AUTOS. ¿Qué cubre y por cuánto tiempo?');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar garantías
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 11 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq11">
+                        11. ¿Puedo traer mi vehículo en parte de pago?
+                    </button>
+                </h2>
+                <div id="faq11" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sí, aceptamos vehículos en parte de pago (trade-in). Realizamos una evaluación gratuita de su vehículo actual considerando: año, marca, modelo, kilometraje, estado mecánico y de carrocería. El valor del tasado se abona directamente al precio del nuevo vehículo.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Tengo un vehículo que quiero dar en parte de pago. ¿Cómo funciona el proceso de tasación y qué documentos necesito?');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar trade-in
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 12 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq12">
+                        12. ¿Tienen alianzas con aseguradoras para los vehículos?
+                    </button>
+                </h2>
+                <div id="faq12" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Contamos con alianzas con Sura, Mapfre, Liberty Seguros y AXA Colpatria. Podemos cotizarle el SOAT y seguro todo riesgo en el mismo momento de la compra, con descuentos exclusivos para clientes JEI JEI AUTOS. El primer año puede incluirse en la financiación.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola! Quiero cotizar el seguro para mi vehículo comprado en JEI JEI AUTOS. ¿Qué aseguradoras manejan y qué descuentos tienen para clientes?');return false;">
+                            <i class="fa fa-whatsapp"></i> Cotizar seguro
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 13 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq13">
+                        13. ¿Realizan revisión técnico-mecánica y de gases?
+                    </button>
+                </h2>
+                <div id="faq13" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sí. Todos nuestros vehículos usados y seminuevos pasan por revisión técnico-mecánica certificada antes de la venta. Además, podemos asesorarle en los centros de diagnóstico autorizados en Medellín y coordinar la cita para su revisión de gases si es requerida.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Necesito información sobre la revisión técnico-mecánica de un vehículo que voy a comprar. ¿El vehículo viene con revisión vigente?');return false;">
+                            <i class="fa fa-whatsapp"></i> Consultar revisión
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 14 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq14">
+                        14. ¿Cuál es el horario de atención al cliente?
+                    </button>
+                </h2>
+                <div id="faq14" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Nuestro horario de atención presencial es de <strong style="color:#c9a84c;">Lunes a Sábado de 8:00 AM a 6:00 PM</strong>. Atención por WhatsApp de Lunes a Sábado de 7:00 AM a 8:00 PM. Los domingos y festivos atendemos por WhatsApp en horario reducido (10:00 AM – 3:00 PM).
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Quiero saber el horario de atención y si puedo visitarlos hoy. ¿Están abiertos?');return false;">
+                            <i class="fa fa-whatsapp"></i> Confirmar horario
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ 15 -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq15">
+                        15. ¿Cómo puedo agendar una visita al concesionario?
+                    </button>
+                </h2>
+                <div id="faq15" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Puede agendar su visita directamente por WhatsApp, llamada telefónica o a través de nuestras redes sociales. Le asignaremos un asesor exclusivo que le acompañará durante toda su experiencia de compra, desde la selección del vehículo hasta la entrega de llaves.
+                        <br>
+                        <a href="#" class="btn-faq-wa" onclick="enviarWAFaq('Hola JEI JEI AUTOS! Quiero agendar una visita al concesionario para ver los vehículos disponibles. ¿Qué días y horarios tienen disponibles esta semana?');return false;">
+                            <i class="fa fa-whatsapp"></i> Agendar visita
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /accordion -->
+    </div>
+</div>
+
+<script>
+const WA_NUMBER = '573001234567'; // ← Reemplaza con tu número real
+
+function enviarWhatsApp() {
+    const nombre = document.getElementById('cNombre').value.trim();
+    const telefono = document.getElementById('cTelefono').value.trim();
+    const mensaje = document.getElementById('cMensaje').value.trim();
+
+    if (!nombre || !mensaje) {
+        alert('Por favor completa tu nombre y el mensaje antes de enviar.');
+        return;
+    }
+    let texto = `Hola JEI JEI AUTOS! 🚗\n\nNombre: ${nombre}`;
+    if (telefono) texto += `\nTeléfono: ${telefono}`;
+    texto += `\n\nMensaje:\n${mensaje}`;
+
+    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(texto)}`;
+    window.open(url, '_blank');
+}
+
+function enviarWAFaq(mensajePredefinido) {
+    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(mensajePredefinido)}`;
+    window.open(url, '_blank');
+}
+</script>
+
+{% include 'Inc/footer_pub.html' %}

@@ -1,0 +1,47 @@
+{% load static %}
+        </div><!-- Fin .page-body-content -->
+
+        <footer class="admin-footer text-center py-3 border-top bg-white mt-auto">
+            <div class="container-fluid">
+                <small class="text-muted">
+                    &copy; 2026 <strong>JEI JEI AUTOS</strong> &mdash; Sistema de Control y Gestión Automotriz. Todos los derechos reservados.
+                </small>
+            </div>
+        </footer>
+    </div><!-- Fin .main-content-area -->
+</div><!-- Fin .app-layout -->
+
+<script src="/static/Js/jquery-3.7.1.min.js"></script>
+<script src="/static/Js/bootstrap.bundle.js"></script>
+<script src="/static/Js/sweetalert2@11.js"></script>
+<script src="/static/Js/jspdf.umd.min.js"></script>
+<script src="/static/Js/menu.js?v=5"></script>
+
+<!-- Manejador de Alertas SweetAlert (Tanto alertas de vista como alertas de sesión de roles) -->
+<script>
+    window.addEventListener('load', function() {
+        {% if alerta %}
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: '{{ alerta.tipo }}',
+                    title: '{{ alerta.texto }}',
+                    confirmButtonColor: '#0284c7'
+                });
+            } else {
+                alert('{{ alerta.texto }}');
+            }
+        {% elif alerta_sesion %}
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: '{{ alerta_sesion.tipo }}',
+                    title: '{{ alerta_sesion.texto }}',
+                    confirmButtonColor: '#0284c7'
+                });
+            } else {
+                alert('{{ alerta_sesion.texto }}');
+            }
+        {% endif %}
+    });
+</script>
+</body>
+</html>

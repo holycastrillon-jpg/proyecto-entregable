@@ -1,0 +1,54 @@
+{% extends "Inc/base_admin.html" %}
+{% block title %}{% if cliente %}Editar Cliente{% else %}Nuevo Cliente{% endif %} | JEI JEI AUTOS{% endblock %}
+
+{% block content %}
+<div class="content-header-bar">
+    <h1 class="content-page-title">{% if cliente %}Editar{% else %}Nuevo{% endif %} <span>Cliente</span></h1>
+    <a href="{% url 'clientes_listar' %}" class="btn-topbar-home">
+        <i class="fa fa-arrow-left"></i> Volver al Listado
+    </a>
+</div>
+
+{% if alerta %}
+<div class="alert alert-{{ alerta.tipo|default:'danger' }} mb-3">{{ alerta.texto }}</div>
+{% endif %}
+
+<div class="panel-form-card" style="max-width: 780px;">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Documento (Cédula / NIT) *</label>
+                <input type="text" name="documento" class="form-control" value="{{ cliente.documento|default:'' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Nombres *</label>
+                <input type="text" name="nombres" class="form-control" value="{{ cliente.nombres|default:'' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Apellidos *</label>
+                <input type="text" name="apellidos" class="form-control" value="{{ cliente.apellidos|default:'' }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Correo Electrónico *</label>
+                <input type="email" name="correo" class="form-control" value="{{ cliente.correo|default:'' }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Teléfono *</label>
+                <input type="text" name="telefono" class="form-control" value="{{ cliente.telefono|default:'' }}" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Dirección</label>
+                <input type="text" name="direccion" class="form-control" value="{{ cliente.direccion|default:'' }}">
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn-gold-action">
+                <i class="fa fa-save"></i> Guardar Cliente
+            </button>
+            <a href="{% url 'clientes_listar' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
